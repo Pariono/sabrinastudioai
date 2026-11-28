@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sabrina Studio AI — Creative AI Photo & Design Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- JSZip untuk Batch ZIP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            plum: {
+              950: '#0f0e17',
+              900: '#161522',
+              850: '#1e1c2e',
+              800: '#27243b',
+              700: '#363252',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Scrollbar Halus & Minimalis */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(139, 92, 246, 0.45);
+    }
+
+    /* Latar Belakang Elegan & Tenang (Soft Lilac-Slate & Deep Obsidian-Plum) */
+    .studio-bg {
+      background-color: #f6f5fa;
+    }
+    .dark .studio-bg {
+      background-color: #0f0e17;
+    }
+
+    /* Permukaan Kartu Rapi & Bersih */
+    .studio-panel {
+      background: #ffffff;
+      border: 1px solid #e5e2f0;
+      box-shadow: 0 1px 3px rgba(15, 14, 23, 0.04);
+    }
+    .dark .studio-panel {
+      background: #161522;
+      border: 1px solid #28253d;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Shimmer Loading Halus */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .animate-shimmer {
+      background: linear-gradient(90deg, #edeaf7 25%, #e2dcf5 50%, #edeaf7 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.8s infinite linear;
+    }
+    .dark .animate-shimmer {
+      background: linear-gradient(90deg, #1e1c2e 25%, #2a2740 50%, #1e1c2e 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.8s infinite linear;
+    }
+
+    /* Animasi Logo Menari Sabrina Studio AI saat Generate di Kanvas */
+    @keyframes sabrinaDance {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      25% { transform: translateY(-8px) rotate(-6deg) scale(1.04); }
+      50% { transform: translateY(-2px) rotate(5deg) scale(1.01); }
+      75% { transform: translateY(-9px) rotate(6deg) scale(1.05); }
+    }
+    @keyframes orbitSpinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes orbitSpinReverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .animate-sabrina-dance {
+      animation: sabrinaDance 2.2s ease-in-out infinite;
+    }
+    .animate-orbit-slow {
+      animation: orbitSpinSlow 7s linear infinite;
+    }
+    .animate-orbit-reverse {
+      animation: orbitSpinReverse 5s linear infinite;
+    }
+  </style>
+</head>
+<body class="studio-bg text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-violet-600 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <div class="min-h-screen flex">
+    
+    <!-- SIDEBAR MENU (LEBAR TETAP & TERSTRUKTUR RAPI) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-white dark:bg-plum-900 border-r border-slate-200/80 dark:border-plum-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      
+      <!-- Brand Header -->
+      <div class="h-16 px-5 border-b border-slate-200/80 dark:border-plum-800 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-violet-600 flex items-center justify-center text-white shadow-sm">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-base tracking-tight text-slate-900 dark:text-white leading-none">Sabrina Studio AI</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">38 Creative AI Tools</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-plum-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Search Fitur -->
+      <div class="p-3.5 border-b border-slate-200/80 dark:border-plum-800 shrink-0">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="featureSearch" oninput="filterFeatures(this.value)" placeholder="Cari menu fitur..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-plum-850 border border-transparent focus:border-violet-500 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none transition" />
+        </div>
+      </div>
+
+      <!-- Navigasi 4 Kategori -->
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto p-3 space-y-5"></nav>
+
+      <!-- Footer Status -->
+      <div class="px-4 py-3 border-t border-slate-200/80 dark:border-plum-800 space-y-2 shrink-0">
+        <div class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-violet-50 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 border border-violet-200/80 dark:border-violet-800/70 flex items-center justify-between">
+          <span class="flex items-center gap-2">
+            <i data-lucide="crown" class="w-3.5 h-3.5 text-violet-600 dark:text-violet-400"></i>
+            <span>Akses VIP Teraktivasi</span>
+          </span>
+          <span id="sidebarApiStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Siap Pakai • Tanpa Setting
+          </span>
+          <span class="font-medium text-violet-600 dark:text-violet-400">v5.0 VIP</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <div class="flex-1 flex flex-col min-w-0">
+      
+      <!-- Top Header (Tinggi Sejajar dengan Sidebar Header: h-16) -->
+      <header class="sticky top-0 z-30 h-16 bg-white/90 dark:bg-plum-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-plum-800 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-plum-850 text-slate-700 dark:text-slate-200">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="activeCategoryBadge" class="hidden sm:inline-flex text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/60 shrink-0">Edit & Gabung</span>
+            <span class="hidden sm:inline text-slate-300 dark:text-slate-600">/</span>
+            <h2 id="activeFeatureTitle" class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white truncate">Gabung Foto</h2>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="vipStatusBadge" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="headerApiBadgeText" class="hidden md:inline">Studio VIP • Langsung Pakai</span>
+            <span class="md:hidden">VIP Aktif</span>
+          </div>
+          <button type="button" onclick="openHelpModal()" title="Panduan Penggunaan Pelanggan" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-plum-850 hover:bg-slate-200/70 dark:hover:bg-plum-800 transition">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="resetWorkspace()" title="Reset Input & Pengaturan" class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-plum-850 hover:bg-slate-200/70 dark:hover:bg-plum-800 transition flex items-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+          <button type="button" onclick="toggleTheme()" title="Ganti Mode Gelap / Terang" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-plum-850 hover:bg-slate-200/70 dark:hover:bg-plum-800 transition">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Content Container -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1520px] w-full mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- PANEL KIRI: KONTROL & KONFIGURASI (5 Kolom di Desktop) -->
+          <div class="lg:col-span-5 space-y-5">
+            
+            <!-- 1. Info Fitur Aktif -->
+            <div class="studio-panel rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+              <div id="featureHeaderIcon" class="w-11 h-11 rounded-xl bg-violet-100 dark:bg-violet-950/90 text-violet-600 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/60 flex items-center justify-center shrink-0">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 id="featureCardTitle" class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">Gabung Foto</h3>
+                  <span id="uploadModeBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-plum-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-plum-700 shrink-0">2 Foto</span>
+                </div>
+                <p id="featureDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                  Gabungkan dua subjek dari foto berbeda ke dalam satu bingkai alami dengan pencahayaan menyatu.
+                </p>
+              </div>
+            </div>
+
+            <!-- 2. Langkah 1: Unggah Foto -->
+            <div class="studio-panel rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <label class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-violet-600 text-white text-[11px] font-bold flex items-center justify-center">1</span>
+                  <span>Unggah Foto Sumber</span>
+                </label>
+                <span id="uploadRequirementHint" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Wajib 2 Foto</span>
+              </div>
+              <div id="dynamicUploadContainer"></div>
+            </div>
+
+            <!-- 3. Langkah 2 & 3: Konsep & Ketik Sendiri -->
+            <div class="studio-panel rounded-2xl p-4 sm:p-5 space-y-4">
+              
+              <!-- Pilihan Konsep -->
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <label class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-md bg-violet-600 text-white text-[11px] font-bold flex items-center justify-center">2</span>
+                    <span>Pilih Konsep atau Ketik Sendiri</span>
+                  </label>
+                  <span id="conceptCountBadge" class="text-[11px] text-slate-500 dark:text-slate-400">5 Pilihan</span>
+                </div>
+                <div id="conceptGridContainer" class="grid grid-cols-2 gap-2"></div>
+              </div>
+
+              <!-- Panel Khusus Pas Foto (Hanya muncul saat menu Buat Pas Foto dipilih) -->
+              <div id="pasFotoSpecialPanel" class="hidden pt-4 border-t border-slate-200 dark:border-plum-800 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                    <i data-lucide="id-card" class="w-4 h-4 text-violet-600 dark:text-violet-400"></i>
+                    <span>Pengaturan Pas Foto Resmi</span>
+                  </span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300">Standar ID</span>
+                </div>
+
+                <!-- Warna Background Pas Foto -->
+                <div class="bg-slate-50 dark:bg-plum-850 p-3 rounded-xl border border-slate-200/80 dark:border-plum-700 space-y-2.5">
+                  <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Warna Latar Belakang</label>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <button type="button" onclick="setPasFotoBg('Merah Resmi KTP/Nikah (#DB1514)', '#DB1514', this)" class="pasfoto-bg-btn active flex items-center gap-2 px-2.5 py-2 rounded-lg border-2 border-violet-600 bg-violet-50 dark:bg-violet-950/60 text-[11px] font-semibold text-slate-900 dark:text-white transition">
+                      <span class="w-3 h-3 rounded-full bg-[#DB1514] shrink-0 border border-white/50"></span>
+                      <span class="truncate">Merah</span>
+                    </button>
+                    <button type="button" onclick="setPasFotoBg('Biru Resmi Ijazah/CPNS (#0055B8)', '#0055B8', this)" class="pasfoto-bg-btn flex items-center gap-2 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-800 text-[11px] font-medium text-slate-700 dark:text-slate-300 transition">
+                      <span class="w-3 h-3 rounded-full bg-[#0055B8] shrink-0 border border-white/50"></span>
+                      <span class="truncate">Biru</span>
+                    </button>
+                    <button type="button" onclick="setPasFotoBg('Putih Bersih Paspor/Visa (#FFFFFF)', '#FFFFFF', this)" class="pasfoto-bg-btn flex items-center gap-2 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-800 text-[11px] font-medium text-slate-700 dark:text-slate-300 transition">
+                      <span class="w-3 h-3 rounded-full bg-white shrink-0 border border-slate-300"></span>
+                      <span class="truncate">Putih</span>
+                    </button>
+                    <button type="button" onclick="setPasFotoBg('Abu-abu Studio Netral (#9CA3AF)', '#9CA3AF', this)" class="pasfoto-bg-btn flex items-center gap-2 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-800 text-[11px] font-medium text-slate-700 dark:text-slate-300 transition">
+                      <span class="w-3 h-3 rounded-full bg-[#9CA3AF] shrink-0 border border-white/50"></span>
+                      <span class="truncate">Abu Studio</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input type="color" id="pasFotoColorPicker" value="#7c3aed" onchange="setPasFotoCustomColor(this.value)" title="Pilih Warna Kustom" class="w-8 h-8 rounded-lg cursor-pointer border border-slate-200 dark:border-plum-700 bg-transparent p-0.5 shrink-0" />
+                    <input type="text" id="pasFotoCustomBgInput" oninput="onPasFotoCustomBgText(this.value)" placeholder="Atau ketik warna latar sendiri..." class="flex-1 text-[11px] px-3 py-1.5 rounded-lg bg-white dark:bg-plum-800 border border-slate-200 dark:border-plum-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-violet-500" />
+                  </div>
+                </div>
+
+                <!-- Pakaian Pas Foto -->
+                <div class="bg-slate-50 dark:bg-plum-850 p-3 rounded-xl border border-slate-200/80 dark:border-plum-700 space-y-2.5">
+                  <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Ganti Pakaian / Busana Otomatis</label>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="setPasFotoOutfit('Kemeja Putih Polos Rapi Berkerah', this)" class="pasfoto-outfit-btn active text-left px-2.5 py-2 rounded-lg border-2 border-violet-600 bg-violet-50 dark:bg-violet-950/60 text-[11px] font-semibold text-slate-900 dark:text-white transition">
+                      Kemeja Putih Polos
+                    </button>
+                    <button type="button" onclick="setPasFotoOutfit('Jas Hitam Formal, Kemeja Putih & Dasi Hitam', this)" class="pasfoto-outfit-btn text-left px-2.5 py-2 rounded-lg border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-800 text-[11px] font-medium text-slate-700 dark:text-slate-300 transition">
+                      Jas Hitam + Dasi
+                    </button>
+                    <button type="button" onclick="setPasFotoOutfit('Blazer Hitam Formal dengan Hijab Putih/Hitam Rapi', this)" class="pasfoto-outfit-btn text-left px-2.5 py-2 rounded-lg border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-800 text-[11px] font-medium text-slate-700 dark:text-slate-300 transition">
+                      Blazer + Hijab Rapi
+                    </button>
+                    <button type="button" onclick="setPasFotoOutfit('Kebaya Nasional Rapi & Anggun untuk Wisuda/Resmi', this)" class="pasfoto-outfit-btn text-left px-2.5 py-2 rounded-lg border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-800 text-[11px] font-medium text-slate-700 dark:text-slate-300 transition">
+                      Kebaya Nasional
+                    </button>
+                    <button type="button" onclick="setPasFotoOutfit('Seragam Batik KORPRI Resmi ASN Rapi', this)" class="pasfoto-outfit-btn text-left px-2.5 py-2 rounded-lg border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-800 text-[11px] font-medium text-slate-700 dark:text-slate-300 transition">
+                      Seragam KORPRI
+                    </button>
+                    <button type="button" onclick="setPasFotoOutfit('Pertahankan pakaian asli dari foto, hanya rapikan kerah', this)" class="pasfoto-outfit-btn text-left px-2.5 py-2 rounded-lg border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-800 text-[11px] font-medium text-slate-700 dark:text-slate-300 transition">
+                      Pakaian Asli Foto
+                    </button>
+                  </div>
+                  <input type="text" id="pasFotoCustomOutfitInput" oninput="onPasFotoCustomOutfitText(this.value)" placeholder="Atau ketik busana sendiri (misal: Almamater, Seragam)..." class="w-full text-[11px] px-3 py-1.5 rounded-lg bg-white dark:bg-plum-800 border border-slate-200 dark:border-plum-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-violet-500" />
+                </div>
+
+                <!-- Penampilan & Ukuran Cetak -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Penampilan Kepala</label>
+                    <select id="pasFotoGrooming" onchange="handlePasFotoOptionChange()" class="w-full text-xs px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-plum-850 border border-slate-200 dark:border-plum-700 text-slate-900 dark:text-white focus:outline-none focus:border-violet-500">
+                      <option value="Wajah menghadap lurus ke depan, ekspresi netral formal">Standar Formal (Lurus Depan)</option>
+                      <option value="Menggunakan hijab segi empat rapi dimasukkan ke kerah">Hijab Rapi Dimasukkan</option>
+                      <option value="Rambut tersisir klimis rapi ke belakang">Rambut Klimis Rapi</option>
+                      <option value="Menggunakan peci hitam nasional rapi di kepala">Peci Hitam Nasional</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Ukuran Cetak A4</label>
+                    <select id="pasFotoSizePreset" class="w-full text-xs px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-plum-850 border border-slate-200 dark:border-plum-700 text-slate-900 dark:text-white focus:outline-none focus:border-violet-500">
+                      <option value="all">Paket Komplit (2x3, 3x4, 4x6)</option>
+                      <option value="3x4">Khusus Ukuran 3x4 cm</option>
+                      <option value="4x6">Khusus Ukuran 4x6 cm</option>
+                      <option value="2x3">Khusus Ukuran 2x3 cm</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kotak Ketik Sendiri / Instruksi Prompt (Ditingkatkan & Bebas Bug) -->
+              <div class="pt-4 border-t border-slate-200 dark:border-plum-800">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="customPromptInput" class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-md bg-violet-600 text-white text-[11px] font-bold flex items-center justify-center">3</span>
+                    <span>Deskripsi / Ketik Sendiri Keinginan Anda</span>
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <span id="promptModeBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300">Preset Aktif</span>
+                    <button type="button" onclick="activateCustomPromptMode(true)" class="text-[11px] font-semibold text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-300 transition flex items-center gap-1">
+                      <i data-lucide="eraser" class="w-3 h-3"></i>
+                      Kosongkan
+                    </button>
+                  </div>
+                </div>
+                <textarea id="customPromptInput" rows="3" oninput="onUserTypingCustomPrompt()" placeholder="Ketik sendiri konsep, pakaian, latar belakang, pose, atau detail apa pun yang Anda inginkan..." class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-plum-850 border border-slate-200 dark:border-plum-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition leading-relaxed"></textarea>
+                <p id="promptHelperNote" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                  Anda dapat mengedit teks di atas atau klik <strong>Ketik Konsep Sendiri</strong> untuk menulis dari nol.
+                </p>
+              </div>
+            </div>
+
+            <!-- 4. Langkah 4 & 5: Rasio, Jumlah Generate (1-6) & Tombol Eksekusi -->
+            <div class="studio-panel rounded-2xl p-4 sm:p-5 space-y-4">
+              
+              <!-- Rasio Aspek -->
+              <div>
+                <label class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2.5 flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-violet-600 text-white text-[11px] font-bold flex items-center justify-center">4</span>
+                  <span>Rasio Aspek Gambar</span>
+                </label>
+                <div class="grid grid-cols-5 gap-2" id="aspectRatioGroup">
+                  <button type="button" data-ratio="1:1" onclick="selectAspectRatio('1:1', this)" class="ratio-btn active py-2 rounded-xl border-2 border-violet-600 bg-violet-50 dark:bg-violet-950/60 text-violet-900 dark:text-white flex flex-col items-center justify-center gap-1 transition">
+                    <span class="w-3.5 h-3.5 border-2 border-current rounded-xs"></span>
+                    <span class="text-[11px] font-bold">1:1</span>
+                  </button>
+                  <button type="button" data-ratio="3:4" onclick="selectAspectRatio('3:4', this)" class="ratio-btn py-2 rounded-xl border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-850 text-slate-600 dark:text-slate-300 hover:border-violet-400 flex flex-col items-center justify-center gap-1 transition">
+                    <span class="w-3 h-4 border-2 border-current rounded-xs"></span>
+                    <span class="text-[11px] font-semibold">3:4</span>
+                  </button>
+                  <button type="button" data-ratio="4:3" onclick="selectAspectRatio('4:3', this)" class="ratio-btn py-2 rounded-xl border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-850 text-slate-600 dark:text-slate-300 hover:border-violet-400 flex flex-col items-center justify-center gap-1 transition">
+                    <span class="w-4 h-3 border-2 border-current rounded-xs"></span>
+                    <span class="text-[11px] font-semibold">4:3</span>
+                  </button>
+                  <button type="button" data-ratio="9:16" onclick="selectAspectRatio('9:16', this)" class="ratio-btn py-2 rounded-xl border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-850 text-slate-600 dark:text-slate-300 hover:border-violet-400 flex flex-col items-center justify-center gap-1 transition">
+                    <span class="w-2.5 h-4 border-2 border-current rounded-xs"></span>
+                    <span class="text-[11px] font-semibold">9:16</span>
+                  </button>
+                  <button type="button" data-ratio="16:9" onclick="selectAspectRatio('16:9', this)" class="ratio-btn py-2 rounded-xl border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-850 text-slate-600 dark:text-slate-300 hover:border-violet-400 flex flex-col items-center justify-center gap-1 transition">
+                    <span class="w-4 h-2.5 border-2 border-current rounded-xs"></span>
+                    <span class="text-[11px] font-semibold">16:9</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Jumlah Pilihan Generate (1 - 6) -->
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <label class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-md bg-violet-600 text-white text-[11px] font-bold flex items-center justify-center">5</span>
+                    <span>Jumlah Variasi Generate (1–6)</span>
+                  </label>
+                  <span id="batchCountBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300">2 Gambar</span>
+                </div>
+                <div class="grid grid-cols-6 gap-2" id="batchSelectorGroup">
+                  <button type="button" onclick="selectBatchCount(1, this)" class="batch-btn py-2 rounded-xl border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-850 text-slate-700 dark:text-slate-200 font-semibold text-xs hover:border-violet-400 transition">1</button>
+                  <button type="button" onclick="selectBatchCount(2, this)" class="batch-btn active py-2 rounded-xl border-2 border-violet-600 bg-violet-600 text-white font-bold text-xs shadow-xs transition">2</button>
+                  <button type="button" onclick="selectBatchCount(3, this)" class="batch-btn py-2 rounded-xl border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-850 text-slate-700 dark:text-slate-200 font-semibold text-xs hover:border-violet-400 transition">3</button>
+                  <button type="button" onclick="selectBatchCount(4, this)" class="batch-btn py-2 rounded-xl border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-850 text-slate-700 dark:text-slate-200 font-semibold text-xs hover:border-violet-400 transition">4</button>
+                  <button type="button" onclick="selectBatchCount(5, this)" class="batch-btn py-2 rounded-xl border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-850 text-slate-700 dark:text-slate-200 font-semibold text-xs hover:border-violet-400 transition">5</button>
+                  <button type="button" onclick="selectBatchCount(6, this)" class="batch-btn py-2 rounded-xl border border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-850 text-slate-700 dark:text-slate-200 font-semibold text-xs hover:border-violet-400 transition">6</button>
+                </div>
+              </div>
+
+              <!-- Tombol Generate Utama -->
+              <button type="button" id="generateBtn" onclick="startBatchGeneration()" class="w-full py-3.5 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-display font-bold text-sm tracking-wide shadow-sm transition flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span id="generateBtnText">Generate 2 Variasi Sekarang</span>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- PANEL KANAN: KANVAS HASIL & GALERI (7 Kolom di Desktop) -->
+          <div class="lg:col-span-7 space-y-5">
+            
+            <!-- Toolbar Kanvas -->
+            <div class="studio-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-300 flex items-center justify-center">
+                  <i data-lucide="images" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Kanvas Hasil Studio</h3>
+                  <p id="galleryStatusText" class="text-[11px] text-slate-500 dark:text-slate-400">Siap menampilkan hasil generasi AI Anda</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" id="printPasFotoBtn" onclick="printPasFotoSheet()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 hover:bg-violet-200/70 transition flex items-center gap-1.5">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span>Cetak A4</span>
+                </button>
+                <button type="button" id="downloadAllBtn" onclick="downloadAllAsZip()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-700 text-white transition flex items-center gap-1.5">
+                  <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+                  <span>Download ZIP</span>
+                </button>
+                <button type="button" id="clearGalleryBtn" onclick="clearGallery()" class="hidden px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-plum-850 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 transition flex items-center gap-1.5">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">Bersihkan</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Animasi Logo Menari Sabrina Studio AI saat Generate di Kanvas (Elegan & Halus) -->
+            <div id="canvasDancingLogoStage" class="hidden studio-panel rounded-2xl p-6 sm:p-8 text-center border-violet-300/70 dark:border-violet-800/70">
+              <div class="flex flex-col items-center justify-center">
+                <div class="relative w-24 h-24 flex items-center justify-center mb-3.5">
+                  <div class="absolute inset-0 rounded-full border border-dashed border-violet-400/60 dark:border-violet-500/50 animate-orbit-slow"></div>
+                  <div class="absolute inset-2 rounded-full border border-dotted border-violet-500/50 dark:border-violet-400/40 animate-orbit-reverse"></div>
+                  <div class="animate-sabrina-dance w-16 h-16 rounded-2xl bg-violet-600 text-white flex flex-col items-center justify-center shadow-lg shadow-violet-600/25">
+                    <i data-lucide="sparkles" class="w-6 h-6 mb-0.5"></i>
+                    <span class="font-display font-extrabold text-[9px] tracking-wider">SABRINA</span>
+                  </div>
+                </div>
+                <h4 id="dancingStageTitle" class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                  Sedang Memproses Karya Anda...
+                </h4>
+                <p id="dancingStageSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md">
+                  Sabrina Studio AI sedang menyusun detail gambar terbaik...
+                </p>
+                <div class="w-full max-w-xs h-2 bg-slate-200 dark:bg-plum-800 rounded-full overflow-hidden mt-4">
+                  <div id="dancingProgressBar" class="h-full rounded-full bg-violet-600 transition-all duration-500" style="width: 15%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grid Galeri Hasil -->
+            <div id="resultsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Empty State Rapi -->
+              <div id="emptyGalleryState" class="col-span-full studio-panel rounded-2xl border-dashed border-2 border-slate-200 dark:border-plum-700 p-10 sm:p-14 text-center flex flex-col items-center justify-center">
+                <div class="w-14 h-14 rounded-2xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-300 flex items-center justify-center mb-4">
+                  <i data-lucide="sparkles" class="w-7 h-7"></i>
+                </div>
+                <h4 class="font-display font-bold text-base text-slate-900 dark:text-white">Kanvas Studio Masih Kosong</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mt-1.5 leading-relaxed">
+                  Pilih salah satu dari 38 menu fitur di sebelah kiri, pilih konsep atau ketik keinginan Anda sendiri pada kolom instruksi, lalu tekan tombol <strong>Generate</strong>.
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </main>
+
+      <!-- Footer Komersial -->
+      <footer class="border-t border-slate-200/80 dark:border-plum-800 px-4 sm:px-6 py-3.5 text-[11px] text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-display font-bold text-slate-700 dark:text-slate-200">Sabrina Studio AI</span>
+          <span>•</span>
+          <span>Layanan Studio Kreatif VIP (38 Fitur Lengkap)</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <button type="button" onclick="openHelpModal()" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Panduan Pelanggan</button>
+          <button type="button" onclick="openCommercialSettingsModal()" class="text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 transition">Panel Admin</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL PANEL ADMIN & KONEKSI SERVER (KHUSUS PEMILIK / ADMIN) -->
+  <div id="commercialSettingsModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="studio-panel w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-plum-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-300 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Panel Admin — Konfigurasi Server AI</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Pelanggan langsung pakai tanpa perlu mengatur API Key</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCommercialSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-plum-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="p-3.5 rounded-xl bg-violet-50/80 dark:bg-violet-950/40 border border-violet-200/80 dark:border-violet-800/60 flex items-start gap-3">
+          <i data-lucide="sparkles" class="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5"></i>
+          <div class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+            <strong>Cara Kerja Pelayanan Prima (Terima Beres):</strong><br/>
+            1. Jika aplikasi dijalankan di dalam <strong>Canvas / Preview ini</strong>, sistem otomatis aktif tanpa perlu API Key.<br/>
+            2. Jika Anda meng-hosting file ini ke domain/hosting sendiri untuk dijual ke pelanggan, cukup isi <strong>1x Master API Key Admin</strong> pada baris <code>ADMIN_MASTER_API_KEY</code> di dalam kode, sehingga seluruh pembeli langsung pakai tanpa ribet!
+          </div>
+        </div>
+
+        <div>
+          <label for="userGeminiApiKeyInput" class="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">Uji Coba Kunci API Cadangan (Opsional)</label>
+          <div class="relative">
+            <input type="password" id="userGeminiApiKeyInput" placeholder="Kosongkan jika menggunakan server bawaan..." class="w-full pl-3.5 pr-10 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-plum-850 border border-slate-200 dark:border-plum-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-violet-500" />
+            <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <i id="apiKeyEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-plum-850/70 border-t border-slate-200 dark:border-plum-800 flex items-center justify-end gap-2">
+        <button type="button" onclick="clearCustomApiKey()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-plum-800 transition">
+          Gunakan Server Bawaan
+        </button>
+        <button type="button" onclick="saveCommercialSettings()" class="px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition flex items-center gap-1.5">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          <span>Simpan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PANDUAN CEPAT PELANGGAN -->
+  <div id="helpCustomerModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="studio-panel w-full max-w-xl rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-plum-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-300 flex items-center justify-center">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Panduan Penggunaan Sabrina Studio AI</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">3 langkah mudah menghasilkan foto studio AI profesional</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeHelpModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-plum-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3 text-xs text-slate-700 dark:text-slate-300 max-h-[70vh] overflow-y-auto">
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-plum-850 border border-slate-200/80 dark:border-plum-700">
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">1. Pilih Fitur & Unggah Foto Jelas</h4>
+          <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Gunakan foto dengan pencahayaan terang dan wajah terlihat jelas agar kemiripan subjek tetap akurat hingga 99%.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-plum-850 border border-slate-200/80 dark:border-plum-700">
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">2. Pilih Konsep Preset atau Ketik Sendiri</h4>
+          <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Klik salah satu konsep siap pakai atau tekan <strong>"Ketik Konsep Sendiri"</strong> untuk menuliskan imajinasi detail Anda secara bebas.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-plum-850 border border-slate-200/80 dark:border-plum-700">
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">3. Hasilkan 1–6 Variasi & Download / Cetak</h4>
+          <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Pilih jumlah variasi (1 sampai 6 gambar sekaligus), bandingkan hasil Before/After, unduh dalam satu file ZIP, atau cetak lembar Pas Foto ukuran A4.</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-plum-850/70 border-t border-slate-200 dark:border-plum-800 flex justify-end">
+        <button type="button" onclick="closeHelpModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition">
+          Mengerti, Mulai Berkarya
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LIGHTBOX & BEFORE/AFTER -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md hidden flex-col items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-5xl flex items-center justify-between text-white mb-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="lightboxBadge" class="px-2.5 py-0.5 rounded-md bg-violet-600 text-xs font-bold shrink-0">Hasil #1</span>
+        <h4 id="lightboxTitle" class="font-display font-semibold text-sm truncate text-slate-200">Preview Hasil</h4>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="toggleCompareBtn" onclick="toggleBeforeAfterMode()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium flex items-center gap-1.5 transition">
+          <i data-lucide="split-square-horizontal" class="w-4 h-4"></i>
+          <span id="compareBtnLabel">Bandingkan Before/After</span>
+        </button>
+        <button type="button" onclick="closeLightbox()" class="p-2 rounded-xl bg-white/10 hover:bg-rose-600 text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative w-full max-w-4xl flex-1 max-h-[75vh] bg-plum-900 rounded-2xl overflow-hidden border border-plum-700 flex items-center justify-center">
+      <img id="lightboxSingleImg" src="" alt="Hasil AI" class="max-w-full max-h-[75vh] object-contain" />
+      
+      <div id="lightboxCompareView" class="hidden relative w-full h-full flex items-center justify-center">
+        <div class="relative inline-block max-w-full max-h-[75vh] overflow-hidden select-none">
+          <img id="baAfterImg" src="" alt="After" class="block max-w-full max-h-[75vh] object-contain" />
+          <div id="baBeforeClip" class="absolute inset-0 overflow-hidden" style="width: 50%;">
+            <img id="baBeforeImg" src="" alt="Before" class="block max-w-none h-full object-contain" />
+          </div>
+          <div id="baDividerLine" class="absolute top-0 bottom-0 w-0.5 bg-white shadow pointer-events-none" style="left: 50%;">
+            <div class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-violet-600 text-white shadow-md flex items-center justify-center border-2 border-white">
+              <i data-lucide="move-horizontal" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-black/70 text-[10px] font-bold text-white">BEFORE</span>
+          <span class="absolute top-3 right-3 px-2 py-0.5 rounded bg-violet-600 text-[10px] font-bold text-white">AFTER</span>
+          <input type="range" id="baSliderInput" min="0" max="100" value="50" oninput="updateBeforeAfterSlider(this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize" />
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+      <button type="button" onclick="downloadCurrentLightbox()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold flex items-center gap-2 transition">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span>Download Gambar</span>
+      </button>
+      <button type="button" onclick="useLightboxAsInput()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-2 transition">
+        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+        <span>Jadikan Foto Input</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. DATA LENGKAP 38 FITUR DALAM 4 KATEGORI + KONSEP SIAP PAKAI
+    // =========================================================================
+    const STUDIO_CATEGORIES = [
+      {
+        id: 'edit-gabung',
+        name: 'Edit & Gabung',
+        icon: 'wand-2',
+        features: [
+          {
+            id: 'gabung-foto', name: 'Gabung Foto', icon: 'layers', mode: 'dual',
+            desc: 'Gabungkan dua subjek dari foto berbeda ke dalam satu bingkai alami dengan pencahayaan menyatu.',
+            concepts: [
+              { label: 'Studio Potret Bersama', prompt: 'Gabungkan kedua orang dari Foto 1 dan Foto 2 berdiri berdampingan secara alami di studio potret modern dengan pencahayaan lembut profesional dan warna menyatu.' },
+              { label: 'Kafe Hangat Estetik', prompt: 'Gabungkan kedua subjek duduk santai bersama di kafe estetik bernuansa hangat, pencahayaan alami jendela, realistis.' },
+              { label: 'Taman Kota Sore Hari', prompt: 'Gabungkan kedua subjek berfoto bersama di taman kota pada sore hari golden hour dengan latar bokeh lembut alami.' },
+              { label: 'Pantai Sunset Romantis', prompt: 'Gabungkan kedua subjek berjalan santai di tepi pantai saat matahari terbenam dengan cahaya keemasan alami.' }
+            ]
+          },
+          {
+            id: 'foto-miniatur', name: 'Foto Miniatur', icon: 'box', mode: 'single',
+            desc: 'Ubah subjek foto menjadi efek dunia miniatur tilt-shift atau figur koleksi 3D yang menggemaskan.',
+            concepts: [
+              { label: 'Figur Koleksi Meja Kerja', prompt: 'Ubah subjek menjadi figur miniatur skala 1/7 yang sangat detail berdiri di atas alas akrilik bening di meja kerja fotografer, pencahayaan makro.' },
+              { label: 'Diorama Kota Tilt-Shift', prompt: 'Ubah pemandangan dan subjek menjadi efek fotografi miniatur tilt-shift dengan kedalaman ruang sangat dangkal seperti mainan kecil.' },
+              { label: 'Kotak Kemasan Action Figure', prompt: 'Buat subjek sebagai action figure eksklusif di dalam kemasan blister box modern lengkap dengan aksesori mini.' },
+              { label: 'Dunia Taman Jamur Mini', prompt: 'Tempatkan subjek berukuran mungil di tengah taman lumut dan jamur bercahaya ala dunia fantasi miniatur makro.' }
+            ]
+          },
+          {
+            id: 'perluas-foto', name: 'Perluas Foto', icon: 'maximize', mode: 'single',
+            desc: 'Perluas latar belakang dan bingkai foto secara otomatis (AI Outpainting) tanpa merusak subjek utama.',
+            concepts: [
+              { label: 'Perluas Latar Alami', prompt: 'Perluas bingkai dan latar belakang foto ini secara mulus mengikuti lingkungan asli dengan pencahayaan dan perspektif konsisten.' },
+              { label: 'Latar Pemandangan Alam Luas', prompt: 'Perluas area luar foto menjadi pemandangan pegunungan dan langit luas yang megah sambil menjaga subjek utama tetap utuh.' },
+              { label: 'Interior Studio Luas', prompt: 'Perluas area sekitar subjek menjadi ruangan studio fotografi minimalis yang luas dengan pencahayaan lembut.' },
+              { label: 'Suasana Jalanan Kota', prompt: 'Perluas bingkai foto ke sudut lebar (wide-angle) menampilkan arsitektur jalanan kota modern yang estetik.' }
+            ]
+          },
+          {
+            id: 'edit-foto', name: 'Edit Foto', icon: 'sliders', mode: 'single',
+            desc: 'Ubah suasana, pakaian, latar belakang, atau detail foto sesuai instruksi kreatif Anda.',
+            concepts: [
+              { label: 'Ganti Latar Studio Elegan', prompt: 'Pertahankan wajah dan pose subjek 100%, ganti latar belakang menjadi studio modern bertekstur halus dengan pencahayaan potret profesional.' },
+              { label: 'Nuansa Golden Hour Sinematik', prompt: 'Tambahkan pencahayaan matahari sore golden hour yang hangat dan sinematik pada seluruh foto dengan detail tajam.' },
+              { label: 'Gaya Busana Kasual Modern', prompt: 'Ubah pakaian subjek menjadi busana kasual smart-modern yang rapi dan trendi sambil mempertahankan identitas wajah asli.' },
+              { label: 'Suasana Malam Neon Kota', prompt: 'Ubah latar belakang menjadi jalanan malam kota dengan lampu bokeh warna-warni yang estetik dan tajam.' }
+            ]
+          },
+          {
+            id: 'perbaiki-foto', name: 'Perbaiki Foto', icon: 'sparkles', mode: 'single',
+            desc: 'Pulihkan foto buram, pecah, atau kurang cahaya menjadi jernih, tajam, dan natural.',
+            concepts: [
+              { label: 'Tajamkan Wajah & Detail', prompt: 'Perbaiki ketajaman foto yang buram, hilangkan noise, perjelas detail tekstur kulit wajah dan mata secara alami tanpa terlihat buatan.' },
+              { label: 'Perbaiki Pencahayaan Gelap', prompt: 'Seimbangkan eksposur foto yang terlalu gelap atau backlight sehingga wajah subjek terlihat cerah, jernih, dan natural.' },
+              { label: 'Hilangkan Goresan & Lipatan', prompt: 'Pulihkan foto yang tergores, bernoda, atau terlipat menjadi bersih mulus seperti hasil kamera modern.' },
+              { label: 'Koreksi Warna Alami', prompt: 'Perbaiki warna foto yang pudar atau kekuningan menjadi warna kulit natural dan kontras seimbang.' }
+            ]
+          },
+          {
+            id: 'face-swap', name: 'Face Swap', icon: 'user-check', mode: 'dual',
+            desc: 'Tukar wajah dari Foto 1 ke tubuh/pose pada Foto 2 dengan penyesuaian warna kulit dan cahaya mulus.',
+            concepts: [
+              { label: 'Tukar Wajah Natural Mulus', prompt: 'Pindahkan wajah dari Foto 1 ke kepala subjek di Foto 2 dengan mempertahankan ekspresi alami, warna kulit menyatu sempurna, dan pencahayaan realistis.' },
+              { label: 'Tukar Wajah + Koreksi Studio', prompt: 'Gabungkan identitas wajah Foto 1 ke tubuh Foto 2 dengan penyempurnaan kualitas potret studio beresolusi tinggi.' },
+              { label: 'Tukar Wajah Sudut Sinematik', prompt: 'Sesuaikan sudut kepala dan arah cahaya wajah Foto 1 agar menyatu sempurna dengan pose pada Foto 2.' }
+            ]
+          },
+          {
+            id: 'foto-artis', name: 'Foto Artis', icon: 'star', mode: 'dual',
+            desc: 'Berfoto bersama idola atau figur publik favorit Anda seolah berada di satu lokasi nyata.',
+            concepts: [
+              { label: 'Selfie Candid Backstage', prompt: 'Buat foto selfie candid yang sangat realistis antara subjek Foto 1 dan subjek Foto 2 di area backstage konser dengan pencahayaan hangat.' },
+              { label: 'Red Carpet Premiere', prompt: 'Buat potret subjek Foto 1 dan Foto 2 berdiri berdampingan di acara red carpet mewah dengan kilauan lampu kamera profesional.' },
+              { label: 'Nongkrong di Kafe VIP', prompt: 'Buat foto alami subjek Foto 1 dan Foto 2 sedang duduk berbincang santai di kafe VIP modern.' },
+              { label: 'Konferensi Pers / Studio TV', prompt: 'Buat foto bersama bergaya liputan media profesional di studio acara televisi modern.' }
+            ]
+          },
+          {
+            id: 'hapus-bg', name: 'Hapus BG', icon: 'scissors', mode: 'single',
+            desc: 'Hapus dan isolasi latar belakang subjek secara presisi hingga ke helai rambut.',
+            concepts: [
+              { label: 'Latar Putih Bersih Polos', prompt: 'Hapus seluruh latar belakang asli secara rapi hingga helai rambut dan ganti dengan latar belakang putih bersih solid (#FFFFFF).' },
+              { label: 'Latar Abu-Abu Studio Minimalis', prompt: 'Pisahkan subjek utama secara presisi dan tempatkan di atas latar belakang abu-abu studio polos yang lembut.' },
+              { label: 'Latar Hitam Dramatis', prompt: 'Hapus latar belakang dan ganti dengan latar hitam pekat minimalis dengan rim-light tipis pada tepi subjek.' },
+              { label: 'Latar Pastel Lembut', prompt: 'Hapus latar belakang asli dan ganti dengan latar warna pastel lavender lembut yang bersih.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'produk-promosi',
+        name: 'Produk & Promosi',
+        icon: 'shopping-bag',
+        features: [
+          {
+            id: 'foto-produk', name: 'Foto Produk', icon: 'package', mode: 'single',
+            desc: 'Sulap foto produk biasa menjadi foto katalog komersial kelas studio iklan.',
+            concepts: [
+              { label: 'Podium Marmer Mewah', prompt: 'Tempatkan produk dari foto di atas podium batu marmer minimalis dengan pencahayaan studio lembut, bayangan alami, dan latar estetik.' },
+              { label: 'Alam Segar & Cipratan Air', prompt: 'Tampilkan produk dikelilingi elemen alam segar, dedaunan hijau, embun air, dan sinar matahari pagi yang cerah.' },
+              { label: 'Meja Kayu Kafe Hangat', prompt: 'Foto produk komersial di atas meja kayu estetik dengan suasana kafe hangat dan latar bokeh lembut.' },
+              { label: 'Studio Minimalis Warna Pastel', prompt: 'Foto katalog e-commerce bersih dengan properti geometris pastel dan pencahayaan softbox merata.' }
+            ]
+          },
+          {
+            id: 'foto-fashion', name: 'Foto Fashion', icon: 'shirt', mode: 'single',
+            desc: 'Tampilkan koleksi pakaian atau aksesori pada model profesional dengan gaya editorial.',
+            concepts: [
+              { label: 'Lookbook Studio Minimalis', prompt: 'Tampilkan pakaian dari foto dikenakan oleh model profesional di studio lookbook minimalis dengan pencahayaan editorial tajam.' },
+              { label: 'Street Style Urban Modern', prompt: 'Model mengenakan busana dari foto berjalan di jalanan kota modern bergaya street-style fashion magazine.' },
+              { label: 'Outdoor Resort & Pantai', prompt: 'Pemotretan fashion resort di tepi pantai cerah dengan angin sepoi-sepoi dan pencahayaan alami.' },
+              { label: 'Editorial Butik Mewah', prompt: 'Potret fashion high-end di dalam interior butik klasik modern dengan pencahayaan dramatis elegan.' }
+            ]
+          },
+          {
+            id: 'buat-mockup', name: 'Buat Mockup', icon: 'smartphone', mode: 'single',
+            desc: 'Tempelkan desain logo, label, atau karya grafis Anda ke berbagai media produk nyata.',
+            concepts: [
+              { label: 'Kemasan Pouch / Box Produk', prompt: 'Aplikasikan desain dari foto secara realistis ke kemasan produk premium di atas meja studio dengan pencahayaan iklan.' },
+              { label: 'Kaos Katun & Tote Bag', prompt: 'Buat mockup realistis desain ini tercetak rapi di atas kaos katun premium dan tote bag kanvas.' },
+              { label: 'Gelas Cup Kafe & Botol', prompt: 'Tempelkan logo/desain ini pada gelas cup minuman kafe modern yang dipegang di atas meja kayu.' },
+              { label: 'Layar Smartphone & Laptop', prompt: 'Tampilkan desain antarmuka ini pada layar smartphone dan laptop modern di ruang kerja minimalis.' }
+            ]
+          },
+          {
+            id: 'buat-carousel', name: 'Buat Carousel', icon: 'gallery-horizontal', mode: 'multi',
+            desc: 'Rancang visual slide promosi media sosial yang kohesif, menarik, dan siap posting.',
+            concepts: [
+              { label: 'Promo Diskon Modern', prompt: 'Buat desain visual slide promosi produk yang modern, bersih, dan menarik perhatian dengan tata letak profesional.' },
+              { label: 'Edukasi & Tips Produk', prompt: 'Buat visual slide carousel informatif bergaya majalah modern dengan komposisi foto produk dan ruang teks rapi.' },
+              { label: 'Peluncuran Produk Baru', prompt: 'Buat visual teaser peluncuran produk eksklusif dengan pencahayaan dramatis dan nuansa elegan.' },
+              { label: 'Testimoni & Review Pelanggan', prompt: 'Buat desain slide showcase produk yang hangat dan terpercaya untuk media sosial.' }
+            ]
+          },
+          {
+            id: 'pov-tangan', name: 'POV Tangan', icon: 'hand', mode: 'single',
+            desc: 'Tampilkan produk sedang digenggam tangan secara natural dari sudut pandang orang pertama.',
+            concepts: [
+              { label: 'Tangan Memegang di Kafe', prompt: 'Foto sudut pandang orang pertama (POV) tangan manusia yang natural sedang memegang produk ini dengan latar kafe estetik bokeh.' },
+              { label: 'POV Outdoor Langit Cerah', prompt: 'Tangan menggenggam produk dengan latar langit biru cerah dan pepohonan hijau segar di siang hari.' },
+              { label: 'POV Studio Bersih Minimalis', prompt: 'Tangan rapi memegang produk di depan latar belakang warna netral lembut dengan pencahayaan studio iklan.' },
+              { label: 'POV Di Dalam Mobil / Perjalanan', prompt: 'Sudut pandang tangan memegang produk di dalam kabin mobil modern dengan cahaya alami dari jendela.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'gaya-hidup',
+        name: 'Gaya Hidup',
+        icon: 'camera',
+        features: [
+          {
+            id: 'pre-wedding', name: 'Pre+Wedding', icon: 'heart', mode: 'dual',
+            desc: 'Ciptakan potret pre-wedding romantis berbagai tema tanpa harus sewa lokasi mahal.',
+            concepts: [
+              { label: 'Adat Jawa / Nusantara Klasik', prompt: 'Potret pre-wedding pasangan dari Foto 1 dan Foto 2 mengenakan busana adat Jawa klasik elegan di pendopo kayu berukir dengan pencahayaan hangat romantis.' },
+              { label: 'Gaun & Jas Studio Mewah', prompt: 'Potret pre-wedding formal di studio mewah, mempelai wanita bergaun putih anggun dan pria berjas tuksedo hitam, pencahayaan editorial.' },
+              { label: 'Outdoor Bukit & Sunset', prompt: 'Foto pre-wedding pasangan di padang rumput bukit saat matahari terbenam golden hour, nuansa hangat dan puitis.' },
+              { label: 'Gaya Kasual Kafe Paris', prompt: 'Foto pre-wedding kasual romantis bergaya Eropa di jalanan klasik kafe dengan nuansa warna film lembut.' }
+            ]
+          },
+          {
+            id: 'gabung-wedding', name: 'Gabung Wedding', icon: 'gem', mode: 'dual',
+            desc: 'Satukan foto pengantin pria dan wanita menjadi potret pernikahan resmi yang sakral.',
+            concepts: [
+              { label: 'Pelaminan Modern Bunga Putih', prompt: 'Gabungkan kedua subjek menjadi pasangan pengantin di pelaminan pernikahan modern berhias bunga putih segar dan lampu kristal mewah.' },
+              { label: 'Akad Nikah Nuansa Putih Suci', prompt: 'Gabungkan kedua subjek mengenakan busana akad nikah serba putih yang sakral dan anggun dengan pencahayaan lembut.' },
+              { label: 'Resepsi Ballroom Mewah', prompt: 'Potret pernikahan resmi pasangan di ballroom hotel berbintang dengan gaun pengantin megah dan jas formal.' },
+              { label: 'Pernikahan Adat Sunda / Minang', prompt: 'Gabungkan kedua subjek menjadi pengantin adat Nusantara lengkap dengan riasan dan busana tradisional megah.' }
+            ]
+          },
+          {
+            id: 'buat-model', name: 'Buat Model', icon: 'user-plus', mode: 'single',
+            desc: 'Hasilkan potret model fotorealistis untuk kebutuhan branding, katalog, atau konten.',
+            concepts: [
+              { label: 'Model Potret Studio Commercial', prompt: 'Potret model profesional di studio fotografi modern, pencahayaan beauty dish lembut, tekstur kulit alami ultra-tajam.' },
+              { label: 'Model Hijab Modern Elegan', prompt: 'Potret model wanita berhijab modern dengan busana pastel elegan di studio cerah minimalis.' },
+              { label: 'Model Pria Eksekutif Muda', prompt: 'Potret model pria mengenakan blazer smart-casual di ruang kantor modern berjendela kaca besar.' },
+              { label: 'Model Lifestyle Outdoor', prompt: 'Potret model tersenyum alami di luar ruangan dengan cahaya pagi lembut dan latar bokeh.' }
+            ]
+          },
+          {
+            id: 'ubah-pose', name: 'Ubah Pose', icon: 'accessibility', mode: 'single',
+            desc: 'Ubah gaya dan pose tubuh subjek tetap mempertahankan wajah serta pakaian aslinya.',
+            concepts: [
+              { label: 'Pose Berdiri Percaya Diri', prompt: 'Pertahankan wajah dan pakaian subjek 100%, ubah pose menjadi berdiri tegak percaya diri dengan tangan di saku dan senyum ramah.' },
+              { label: 'Pose Duduk Santai Editorial', prompt: 'Ubah pose subjek menjadi duduk santai di kursi studio minimalis dengan gaya potret majalah modern.' },
+              { label: 'Pose Berjalan Candid', prompt: 'Ubah pose subjek seolah sedang berjalan santai sambil menoleh tersenyum ke arah kamera secara natural.' },
+              { label: 'Pose Menyapa / Salam Hangat', prompt: 'Ubah pose subjek menjadi pose menyapa ramah dengan gestur tangan alami dan ekspresi hangat.' }
+            ]
+          },
+          {
+            id: 'ubah-angle', name: 'Ubah Angle', icon: 'rotate-3d', mode: 'single',
+            desc: 'Putar sudut pengambilan kamera (high angle, low angle, side profile) secara alami.',
+            concepts: [
+              { label: 'Sudut Samping (Side Profile)', prompt: 'Tampilkan subjek yang sama dari sudut pengambilan gambar samping 45 derajat dengan pencahayaan dramatis studio.' },
+              { label: 'Low Angle Heroic', prompt: 'Ambil gambar subjek dari sudut rendah (low angle) sehingga tampak berwibawa dan megah dengan latar langit/arsitektur.' },
+              { label: 'High Angle Estetik', prompt: 'Ambil foto subjek dari sudut atas (high angle) yang estetik dan modern.' },
+              { label: 'Close-Up Portrait Tajam', prompt: 'Ubah jarak kamera menjadi close-up potret wajah dengan lensa 85mm f/1.4 dan latar belakang bokeh lembut.' }
+            ]
+          },
+          {
+            id: 'baby-born', name: 'Baby Born', icon: 'baby', mode: 'single',
+            desc: 'Ubah foto bayi menjadi sesi pemotretan newborn studio yang lembut dan menggemaskan.',
+            concepts: [
+              { label: 'Keranjang Rajut Lembut', prompt: 'Potret studio newborn bayi tidur nyenyak di dalam keranjang rotan beralas selimut rajut krem lembut, pencahayaan studio hangat dan aman.' },
+              { label: 'Tema Bulan & Bintang Pastel', prompt: 'Potret bayi newborn di atas bantal bulan sabit lembut dikelilingi bintang-bintang pastel dengan pencahayaan halus.' },
+              { label: 'Tema Bunga & Taman Lembut', prompt: 'Potret bayi newborn dikelilingi kelopak bunga pastel lembut dengan nuansa warna hangat dan alami.' },
+              { label: 'Selimut Putih Minimalis', prompt: 'Potret bayi newborn berbalut kain bedong putih lembut di atas latar krem minimalis bergaya fotografi bayi profesional.' }
+            ]
+          },
+          {
+            id: 'foto-anak', name: 'Foto Anak', icon: 'smile', mode: 'single',
+            desc: 'Buat potret ceria anak-anak dalam berbagai latar studio maupun dunia imajinasi.',
+            concepts: [
+              { label: 'Studio Ceria Warna Pastel', prompt: 'Potret studio anak-anak dengan ekspresi ceria, latar belakang pastel cerah, properti balon lembut, pencahayaan studio tajam.' },
+              { label: 'Piknik Taman Bunga Cerah', prompt: 'Foto anak bermain ceria di taman bunga yang cerah di pagi hari dengan pencahayaan alami.' },
+              { label: 'Perpustakaan Dongeng Klasik', prompt: 'Potret anak sedang membaca buku cerita di ruangan perpustakaan hangat penuh cahaya keemasan.' },
+              { label: 'Gaya Kasual Denim Modern', prompt: 'Potret fashion anak mengenakan jaket denim dan sneakers di studio minimalis modern.' }
+            ]
+          },
+          {
+            id: 'umroh-haji', name: 'Umroh & Haji', icon: 'compass', mode: 'single',
+            desc: 'Ciptakan potret kenangan ibadah Umroh dan Haji di Tanah Suci dengan penuh kekhusyukan.',
+            concepts: [
+              { label: 'Latar Masjidil Haram Mekkah', prompt: 'Potret subjek mengenakan pakaian ihram / busana muslim putih bersih dengan latar belakang Masjidil Haram dan Ka’bah yang megah di pagi hari yang cerah.' },
+              { label: 'Pelataran Masjid Nabawi Madinah', prompt: 'Potret subjek berdiri khusyuk di pelataran Masjid Nabawi Madinah dengan payung-payung raksasa terbuka di latar belakang, pencahayaan golden hour.' },
+              { label: 'Potret Studio Manasik Resmi', prompt: 'Potret resmi manasik Haji/Umroh di studio bersih dengan busana putih syar’i rapi dan senyum damai.' },
+              { label: 'Keluarga di Tanah Suci', prompt: 'Potret hangat di pelataran masjid suci dengan nuansa langit cerah dan arsitektur Islam yang megah.' }
+            ]
+          },
+          {
+            id: 'buat-pas-foto', name: 'Buat Pas Foto', icon: 'id-card', mode: 'single',
+            desc: 'Buat pas foto resmi KTP, Ijazah, CPNS, Paspor, dan Buku Nikah lengkap dengan opsi cetak A4.',
+            concepts: [
+              { label: 'Merah Resmi (KTP / Nikah)', prompt: 'Buat Pas Foto resmi berdiri tegak menghadap lurus ke depan, latar belakang merah resmi (#DB1514), kemeja putih polos berkerah rapi, pencahayaan studio merata.' },
+              { label: 'Biru Resmi (Ijazah / CPNS)', prompt: 'Buat Pas Foto resmi menghadap lurus ke depan, latar belakang biru resmi (#0055B8), jas hitam formal dengan kemeja putih dan dasi, pencahayaan studio profesional.' },
+              { label: 'Putih Bersih (Paspor / Visa)', prompt: 'Buat Pas Foto standar paspor internasional menghadap lurus ke depan, ekspresi netral, latar belakang putih bersih (#FFFFFF), busana formal rapi.' },
+              { label: 'Blazer + Hijab Formal', prompt: 'Buat Pas Foto resmi wanita berhijab rapi dengan blazer hitam formal, latar belakang sesuai pilihan, pencahayaan studio lembut.' }
+            ]
+          },
+          {
+            id: 'foto-maternity', name: 'Foto Maternity', icon: 'heart-handshake', mode: 'single',
+            desc: 'Abadikan momen kehamilan yang anggun dan penuh kasih dengan gaya fotografi maternity.',
+            concepts: [
+              { label: 'Gaun Sifon Studio Lembut', prompt: 'Potret maternity anggun calon ibu mengenakan gaun sifon lembut mengalir di studio dengan pencahayaan window-light hangat.' },
+              { label: 'Taman Bunga Golden Hour', prompt: 'Foto maternity di taman bunga terbuka saat sore hari keemasan dengan nuansa lembut dan penuh kasih sayang.' },
+              { label: 'Minimalis Putih & Krim', prompt: 'Potret maternity modern minimalis berbusana putih bersih di studio terang dengan komposisi artistik.' },
+              { label: 'Siluet Artistik Studio', prompt: 'Potret siluet maternity artistik dengan pencahayaan latar lembut yang menonjolkan keanggunan.' }
+            ]
+          },
+          {
+            id: 'studio-keluarga', name: 'Studio Keluarga', icon: 'users', mode: 'single',
+            desc: 'Sempurnakan foto keluarga Anda menjadi potret studio hangat beresolusi tinggi.',
+            concepts: [
+              { label: 'Studio Klasik Hangat', prompt: 'Potret studio keluarga bahagia dengan pencahayaan lembut merata, latar belakang krem klasik hangat, semua wajah tajam dan ceria.' },
+              { label: 'Busana Senada Putih & Denim', prompt: 'Potret keluarga modern mengenakan pakaian senada putih dan denim di studio minimalis terang.' },
+              { label: 'Ruang Tamu Mewah Klasik', prompt: 'Potret keluarga berkumpul hangat di ruang keluarga klasik elegan dengan pencahayaan alami.' },
+              { label: 'Outdoor Piknik Keluarga', prompt: 'Foto keluarga ceria di taman hijau luas pada pagi hari yang cerah.' }
+            ]
+          },
+          {
+            id: 'gabung-studio-keluarga', name: 'Gabung Studio Keluarga', icon: 'user-check', mode: 'dual',
+            desc: 'Gabungkan anggota keluarga dari dua foto terpisah ke dalam satu bingkai foto studio.',
+            concepts: [
+              { label: 'Potret Studio Keluarga Lengkap', prompt: 'Gabungkan seluruh anggota keluarga dari Foto 1 dan Foto 2 berdiri dan duduk berdampingan harmonis di studio foto profesional dengan warna kulit dan cahaya menyatu.' },
+              { label: 'Tema Hari Raya / Lebaran', prompt: 'Gabungkan anggota keluarga dari kedua foto mengenakan busana muslim senada elegan di ruang tamu bernuansa Hari Raya.' },
+              { label: 'Studio Formal Latar Abu Hangat', prompt: 'Satukan subjek dari Foto 1 dan Foto 2 dalam satu potret keluarga formal berlatar abu-abu hangat studio.' }
+            ]
+          },
+          {
+            id: 'foto-wisuda', name: 'Foto Wisuda', icon: 'graduation-cap', mode: 'single',
+            desc: 'Buat potret kelulusan toga wisuda berkelas studio tanpa perlu antre pemotretan.',
+            concepts: [
+              { label: 'Toga Wisuda Studio Klasik', prompt: 'Potret wisuda resmi subjek mengenakan toga lengkap, topi wisuda, dan selempang kelulusan di studio fotografi berlatar rak buku klasik dan tirai elegan.' },
+              { label: 'Outdoor Gedung Rektorat Kampus', prompt: 'Foto wisuda ceria mengenakan toga lengkap di depan gedung kampus megah saat pagi hari cerah.' },
+              { label: 'Wisuda Kebaya / Jas Modern', prompt: 'Potret wisuda modern di studio minimalis terang dengan buket bunga segar dan pencahayaan beauty studio.' },
+              { label: 'Close-Up Potret Kelulusan', prompt: 'Potret close-up wisudawan tersenyum bangga mengenakan toga dan topi wisuda dengan latar bokeh studio hangat.' }
+            ]
+          },
+          {
+            id: 'gabung-wisuda', name: 'Gabung Wisuda', icon: 'award', mode: 'dual',
+            desc: 'Gabungkan wisudawan dengan orang tua atau pasangan dalam satu potret wisuda resmi.',
+            concepts: [
+              { label: 'Wisudawan & Orang Tua di Studio', prompt: 'Gabungkan subjek Foto 1 (mengenakan toga wisuda) dan subjek Foto 2 (berbusana formal batik/kebaya) berdiri berdampingan penuh kebanggaan di studio wisuda.' },
+              { label: 'Momen Wisuda Halaman Kampus', prompt: 'Satukan kedua subjek dalam satu foto kelulusan hangat di halaman kampus dengan pencahayaan cerah alami.' },
+              { label: 'Potret Wisuda Pasangan', prompt: 'Gabungkan kedua subjek dalam satu bingkai foto wisuda studio dengan buket bunga dan latar klasik elegan.' }
+            ]
+          },
+          {
+            id: 'perbaiki-upscale', name: 'Perbaiki Foto & Upscale', icon: 'zoom-in', mode: 'single',
+            desc: 'Tingkatkan resolusi foto hingga 4x lipat lebih tajam dengan pemulihan tekstur kulit & mata.',
+            concepts: [
+              { label: 'Ultra HD 4K Portrait', prompt: 'Tingkatkan resolusi dan ketajaman foto ini ke kualitas Ultra HD 4K, pertajam detail mata, rambut, dan tekstur kain secara alami tanpa efek plastik.' },
+              { label: 'Upscale Foto Lama / Low-Res', prompt: 'Rekonstruksi detail foto beresolusi rendah menjadi tajam, bersih dari artefak kompresi, dan pencahayaan seimbang.' },
+              { label: 'Upscale Foto Produk / Desain', prompt: 'Perjelas tepi garis, teks, dan detail material pada gambar agar siap cetak ukuran besar.' }
+            ]
+          },
+          {
+            id: 'foto-profesi-anak', name: 'Foto Profesi Anak', icon: 'briefcase', mode: 'single',
+            desc: 'Wujudkan cita-cita si kecil menjadi dokter, pilot, astronot, polisi, atau koki cilik.',
+            concepts: [
+              { label: 'Dokter Cilik Rumah Sakit', prompt: 'Potret anak mengenakan jas dokter putih lengkap dengan stetoskop di ruang pemeriksaan modern yang ramah anak, pencahayaan studio cerah.' },
+              { label: 'Pilot Cilik Kokpit Pesawat', prompt: 'Potret anak mengenakan seragam kapten pilot lengkap dengan topi pilot di kokpit pesawat modern yang cerah.' },
+              { label: 'Astronot Cilik Luar Angkasa', prompt: 'Potret anak mengenakan baju astronot futuristik dengan latar stasiun luar angkasa dan bumi yang menakjubkan.' },
+              { label: 'Polisi / Tentara Cilik Gagah', prompt: 'Potret studio anak mengenakan seragam polisi cilik yang rapi dan gagah dengan pencahayaan potret profesional.' },
+              { label: 'Koki / Chef Cilik Dapur Kue', prompt: 'Potret anak mengenakan topi dan seragam chef putih di dapur kue modern yang ceria dan penuh warna.' }
+            ]
+          },
+          {
+            id: 'foto-tempo-dulu', name: 'Foto Tempo Dulu', icon: 'history', mode: 'single',
+            desc: 'Ubah foto modern menjadi nuansa klasik vintage era 1920-an hingga 1990-an.',
+            concepts: [
+              { label: 'Potret Klasik Era 1950-an', prompt: 'Ubah foto menjadi potret studio klasik era 1950-an dengan busana vintage rapi, butiran film analog halus, dan pencahayaan klasik.' },
+              { label: 'Nostalgia Foto Film 1990-an', prompt: 'Berikan nuansa kamera film analog Kodak tahun 1990-an dengan warna hangat nostalgia dan gaya busana retro.' },
+              { label: 'Hitam Putih Era 1920-an', prompt: 'Ubah menjadi potret monokrom hitam-putih klasik bergaya bangsawan era 1920-an dengan tekstur foto antik autentik.' },
+              { label: 'Sepia Heritage Nusantara', prompt: 'Ubah foto menjadi nuansa sepia klasik tempo dulu dengan busana tradisional Nusantara yang berwibawa.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'desain-ilustrasi',
+        name: 'Desain & Ilustrasi',
+        icon: 'palette',
+        features: [
+          {
+            id: 'desain-rumah', name: 'Desain Rumah', icon: 'home', mode: 'single',
+            desc: 'Visualisasikan renovasi fasad rumah atau desain interior ruangan secara fotorealistis.',
+            concepts: [
+              { label: 'Modern Minimalis Tropis', prompt: 'Ubah tampilan bangunan/ruangan pada foto menjadi desain arsitektur modern minimalis tropis dengan aksen kayu alami, kaca lebar, dan pencahayaan hangat.' },
+              { label: 'Interior Japandi Hangat', prompt: 'Desain ulang ruangan menjadi gaya Japandi (Japanese-Scandinavian) yang bersih, furnitur kayu terang, dan tanaman hias minimalis.' },
+              { label: 'Klasik Mewah Modern', prompt: 'Ubah tampilan fasad/interior menjadi gaya klasik modern mewah dengan marmer, lampu gantung elegan, dan warna netral.' },
+              { label: 'Industrial Kafe Estetik', prompt: 'Desain ulang ruangan dengan konsep industrial modern, dinding ekspos rapi, pencahayaan gantung hangat, dan tata ruang lapang.' }
+            ]
+          },
+          {
+            id: 'sketsa-gambar', name: 'Sketsa Gambar', icon: 'pen-tool', mode: 'single',
+            desc: 'Ubah foto menjadi karya sketsa pensil, tinta arsitektur, atau lukisan cat air artistik.',
+            concepts: [
+              { label: 'Sketsa Pensil Grafit Realistis', prompt: 'Ubah foto menjadi lukisan sketsa pensil grafit realistis di atas kertas gambar bertekstur halus dengan arsiran bayangan artistik.' },
+              { label: 'Ilustrasi Cat Air (Watercolor)', prompt: 'Ubah foto menjadi lukisan cat air (watercolor) lembut penuh warna artistik di atas kertas cat air.' },
+              { label: 'Line Art Tinta Hitam Bersih', prompt: 'Ubah subjek menjadi ilustrasi line-art tinta hitam minimalis di atas latar putih bersih.' },
+              { label: 'Sketsa Arsitektur Warna', prompt: 'Ubah gambar menjadi sketsa ilustrasi arsitektur dengan garis tinta halus dan sapuan spidol warna artistik.' }
+            ]
+          },
+          {
+            id: 'art-karikatur', name: 'Art & Karikatur', icon: 'brush', mode: 'single',
+            desc: 'Buat ilustrasi karakter 3D animasi, anime, atau karikatur lucu dari foto Anda.',
+            concepts: [
+              { label: 'Karakter Animasi 3D Pixar Style', prompt: 'Ubah subjek foto menjadi karakter animasi 3D bergaya film modern yang ekspresif, pencahayaan sinematik lembut, dan detail menggemaskan.' },
+              { label: 'Ilustrasi Anime Modern', prompt: 'Ubah foto menjadi ilustrasi karakter anime modern beresolusi tinggi dengan warna cerah dan pencahayaan dramatis.' },
+              { label: 'Karikatur Lucu Ekspresif', prompt: 'Buat ilustrasi karikatur digital yang lucu dan ramah dengan proporsi ekspresif namun tetap sangat mirip dengan wajah asli.' },
+              { label: 'Lukisan Digital Oil Painting', prompt: 'Ubah potret menjadi lukisan cat minyak digital klasik dengan sapuan kuas kaya tekstur.' }
+            ]
+          },
+          {
+            id: 'auto-rapi', name: 'Auto Rapi', icon: 'sparkles', mode: 'single',
+            desc: 'Rapikan ruangan berantakan, meja kerja, atau pakaian kusut secara otomatis dalam sekejap.',
+            concepts: [
+              { label: 'Rapikan Ruangan / Kamar', prompt: 'Rapikan seluruh barang yang berantakan di ruangan pada foto ini agar tertata bersih, terorganisir, lantai bersih, dan pencahayaan segar sambil mempertahankan struktur ruangan asli.' },
+              { label: 'Rapikan Meja Kerja / Kantor', prompt: 'Bersihkan dan rapikan kabel serta barang berantakan di atas meja kerja menjadi minimalis dan teratur.' },
+              { label: 'Rapikan Pakaian & Rambut Subjek', prompt: 'Rapikan kerutan pada pakaian subjek serta helai rambut yang berantakan agar tampil rapi siap difoto.' },
+              { label: 'Bersihkan Objek Pengganggu', prompt: 'Hapus benda-benda kecil yang mengganggu di latar belakang sehingga tampilan foto terlihat bersih dan rapi.' }
+            ]
+          },
+          {
+            id: 'poster-flyer', name: 'Poster Flyer Premium', icon: 'file-image', mode: 'single',
+            desc: 'Rancang poster acara, flyer promosi bisnis, atau banner iklan bergaya agensi desain.',
+            concepts: [
+              { label: 'Poster Promo Bisnis Modern', prompt: 'Buat desain poster promosi komersial premium bergaya agensi kreatif dengan tata letak dinamis, pencahayaan studio, dan visual produk menonjol.' },
+              { label: 'Flyer Event / Seminar Eksklusif', prompt: 'Rancang poster acara modern bergaya elegan dengan komposisi visual profesional dan ruang tipografi yang seimbang.' },
+              { label: 'Poster Kuliner / Kafe Menggugah', prompt: 'Buat desain flyer promosi kuliner yang menggugah selera dengan pencahayaan hangat dan tata letak modern.' },
+              { label: 'Banner Sale E-Commerce', prompt: 'Rancang visual banner promosi belanja modern dengan elemen grafis 3D elegan.' }
+            ]
+          },
+          {
+            id: 'infografis-premium', name: 'Infografis Premium', icon: 'bar-chart-3', mode: 'single',
+            desc: 'Visualisasikan keunggulan produk atau informasi penting menjadi ilustrasi infografis rapi.',
+            concepts: [
+              { label: 'Infografis Keunggulan Produk', prompt: 'Buat desain visual infografis produk komersial yang bersih dengan ilustrasi ikon modern, garis penunjuk rapi, dan latar terang profesional.' },
+              { label: 'Infografis Langkah Penggunaan', prompt: 'Buat tata letak visual langkah demi langkah yang mudah dipahami dengan gaya desain modern minimalis.' },
+              { label: 'Infografis Perbandingan Fitur', prompt: 'Rancang visual presentasi fitur produk yang terstruktur rapi dengan palet warna harmonis.' }
+            ]
+          },
+          {
+            id: 'idul-fitri', name: 'Idul Fitri', icon: 'moon', mode: 'single',
+            desc: 'Buat kartu ucapan dan potret Hari Raya Idul Fitri penuh kehangatan dan nuansa Islami.',
+            concepts: [
+              { label: 'Potret Keluarga Baju Lebaran', prompt: 'Potret hangat bernuansa Hari Raya Idul Fitri dengan busana muslim elegan, dekorasi lentera ketupat emas, dan pencahayaan ruang tamu hangat.' },
+              { label: 'Kartu Ucapan Masjid & Lentera', prompt: 'Buat visual ucapan Idul Fitri mewah dengan ornamen Islami emas, bulan sabit, lentera bercahaya, dan suasana malam syahdu.' },
+              { label: 'Studio Lebaran Minimalis Sage', prompt: 'Potret Hari Raya modern di studio bernuansa hijau sage dan krem lembut dengan dekorasi ketupat minimalis.' }
+            ]
+          },
+          {
+            id: 'foto-kolase', name: 'Foto Kolase', icon: 'layout-grid', mode: 'multi',
+            desc: 'Susun beberapa momen favorit Anda menjadi satu bingkai kolase estetik siap cetak.',
+            concepts: [
+              { label: 'Kolase Grid Majalah Modern', prompt: 'Gabungkan seluruh foto yang diunggah menjadi satu desain kolase grid bergaya majalah modern dengan bingkai putih bersih dan warna harmonis.' },
+              { label: 'Kolase Polaroid Kenangan', prompt: 'Susun foto-foto menjadi kolase bingkai polaroid estetik di atas latar papan kayu hangat dengan pencahayaan lembut.' },
+              { label: 'Kolase Scrapbook Pastel', prompt: 'Buat kolase foto kreatif bergaya scrapbook pastel dengan stiker minimalis dan tata letak rapi.' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE APLIKASI & KONFIGURASI MASTER ADMIN (TERIMA BERES UNTUK PELANGGAN)
+    // =========================================================================
+    // ADMIN: Jika file ini di-hosting di server luar, tempelkan 1 API Key utama Anda di bawah ini
+    // agar seluruh pelanggan yang membeli langsung bisa memakai tanpa setting apa pun.
+    const ADMIN_MASTER_API_KEY = "";
+
+    let activeFeature = STUDIO_CATEGORIES[0].features[0];
+    let activeCategory = STUDIO_CATEGORIES[0];
+    let selectedConceptIndex = 0; // -1 = Ketik Konsep Sendiri (Kustom Bebas)
+    let isCustomPromptManual = false;
+    let selectedAspectRatio = '1:1';
+    let selectedBatchCount = 2;
+    let isGenerating = false;
+
+    let uploadedImages = [];
+    let pasFotoBgPrompt = 'Merah Resmi KTP/Nikah (#DB1514)';
+    let pasFotoOutfitPrompt = 'Kemeja Putih Polos Rapi Berkerah';
+
+    let galleryResults = [];
+    let currentLightboxIndex = -1;
+    let isCompareMode = false;
+    let customUserApiKey = '';
+
+    // =========================================================================
+    // 3. INISIALISASI & SIDEBAR
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      selectFeature(STUDIO_CATEGORIES[0].id, STUDIO_CATEGORIES[0].features[0].id);
+      updateApiConnectionBadge();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    function renderSidebar(searchQuery = '') {
+      const nav = document.getElementById('sidebarNav');
+      if (!nav) return;
+      const q = searchQuery.trim().toLowerCase();
+
+      nav.innerHTML = STUDIO_CATEGORIES.map(cat => {
+        const filtered = cat.features.filter(f =>
+          f.name.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q)
+        );
+        if (filtered.length === 0) return '';
+
+        return `
+          <div class="space-y-1.5">
+            <div class="px-2.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="${cat.icon}" class="w-3.5 h-3.5 text-violet-500"></i>
+                <span>${cat.name}</span>
+              </span>
+              <span class="text-[10px] font-semibold text-slate-400">${filtered.length}</span>
+            </div>
+            <div class="space-y-0.5">
+              ${filtered.map(feat => {
+                const isActive = activeFeature && activeFeature.id === feat.id;
+                return `
+                  <button type="button" onclick="selectFeature('${cat.id}', '${feat.id}')"
+                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition ${
+                      isActive
+                        ? 'bg-violet-600 text-white font-semibold shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-plum-850 font-medium'
+                    }">
+                    <i data-lucide="${feat.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-violet-500 dark:text-violet-400'}"></i>
+                    <span class="truncate">${feat.name}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function filterFeatures(val) {
+      renderSidebar(val);
+    }
+
+    function toggleSidebar(forceState) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!sidebar || !backdrop) return;
+
+      const isOpen = typeof forceState === 'boolean'
+        ? forceState
+        : sidebar.classList.contains('-translate-x-full');
+
+      if (isOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function openCommercialSettingsModal() {
+      const modal = document.getElementById('commercialSettingsModal');
+      document.getElementById('userGeminiApiKeyInput').value = customUserApiKey;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCommercialSettingsModal() {
+      const modal = document.getElementById('commercialSettingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openHelpModal() {
+      const modal = document.getElementById('helpCustomerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeHelpModal() {
+      const modal = document.getElementById('helpCustomerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('userGeminiApiKeyInput');
+      const icon = document.getElementById('apiKeyEyeIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        input.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function saveCommercialSettings() {
+      const keyVal = document.getElementById('userGeminiApiKeyInput').value.trim();
+      customUserApiKey = keyVal;
+
+      updateApiConnectionBadge();
+      closeCommercialSettingsModal();
+      showToast(keyVal ? 'Kunci server cadangan aktif!' : 'Menggunakan server bawaan studio.', 'success');
+    }
+
+    function clearCustomApiKey() {
+      customUserApiKey = '';
+      document.getElementById('userGeminiApiKeyInput').value = '';
+      updateApiConnectionBadge();
+      showToast('Kembali menggunakan server bawaan studio.', 'info');
+    }
+
+    function updateApiConnectionBadge() {
+      const badgeText = document.getElementById('headerApiBadgeText');
+      if (badgeText) {
+        badgeText.textContent = 'Studio VIP • Langsung Pakai';
+      }
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. PEMILIHAN FITUR, UPLOAD DINAMIS & KONSEP / KETIK SENDIRI
+    // =========================================================================
+    function selectFeature(catId, featId) {
+      const cat = STUDIO_CATEGORIES.find(c => c.id === catId);
+      if (!cat) return;
+      const feat = cat.features.find(f => f.id === featId);
+      if (!feat) return;
+
+      activeCategory = cat;
+      activeFeature = feat;
+      selectedConceptIndex = 0;
+      isCustomPromptManual = false;
+
+      document.getElementById('activeCategoryBadge').textContent = cat.name;
+      document.getElementById('activeFeatureTitle').textContent = feat.name;
+      document.getElementById('featureCardTitle').textContent = feat.name;
+      document.getElementById('featureDesc').textContent = feat.desc;
+
+      const headerIconEl = document.getElementById('featureHeaderIcon');
+      headerIconEl.innerHTML = `<i data-lucide="${feat.icon}" class="w-5 h-5"></i>`;
+
+      const badgeEl = document.getElementById('uploadModeBadge');
+      const hintEl = document.getElementById('uploadRequirementHint');
+      if (feat.mode === 'dual') {
+        badgeEl.textContent = '2 Foto';
+        hintEl.textContent = 'Wajib 2 Foto';
+      } else if (feat.mode === 'multi') {
+        badgeEl.textContent = '1–4 Foto';
+        hintEl.textContent = 'Unggah 1–4 Foto';
+      } else {
+        badgeEl.textContent = '1 Foto';
+        hintEl.textContent = 'Opsional / 1 Foto';
+      }
+
+      const pasFotoPanel = document.getElementById('pasFotoSpecialPanel');
+      const printPasFotoBtn = document.getElementById('printPasFotoBtn');
+      if (feat.id === 'buat-pas-foto') {
+        pasFotoPanel.classList.remove('hidden');
+        if (galleryResults.length > 0) printPasFotoBtn.classList.remove('hidden');
+        const ratio34Btn = document.querySelector('.ratio-btn[data-ratio="3:4"]');
+        if (ratio34Btn) selectAspectRatio('3:4', ratio34Btn);
+      } else {
+        pasFotoPanel.classList.add('hidden');
+        printPasFotoBtn.classList.add('hidden');
+      }
+
+      renderUploadSlots();
+      renderConceptCards();
+      syncCustomPromptWithConcept();
+      updatePromptModeBadge();
+      renderSidebar(document.getElementById('featureSearch').value);
+      toggleSidebar(false);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderUploadSlots() {
+      const container = document.getElementById('dynamicUploadContainer');
+      const mode = activeFeature.mode;
+
+      if (mode === 'single') {
+        const img = uploadedImages[0];
+        container.innerHTML = `
+          <div class="relative group">
+            <input type="file" id="fileInput_0" accept="image/*" onchange="handleFileUpload(event, 0)" class="hidden" />
+            ${img ? `
+              <div class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-plum-700 bg-slate-50 dark:bg-plum-850 aspect-[16/9] flex items-center justify-center">
+                <img src="${img.dataUrl}" alt="Input" class="w-full h-full object-contain" />
+                <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                  <button type="button" onclick="document.getElementById('fileInput_0').click()" class="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-semibold flex items-center gap-1">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Ganti
+                  </button>
+                  <button type="button" onclick="removeUploadedImage(0)" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold flex items-center gap-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div onclick="document.getElementById('fileInput_0').click()" class="cursor-pointer rounded-xl border-2 border-dashed border-slate-200 dark:border-plum-700 hover:border-violet-500 bg-slate-50/70 dark:bg-plum-850/60 p-5 text-center transition">
+                <div class="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-300 mx-auto flex items-center justify-center mb-2">
+                  <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                </div>
+                <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">Klik untuk Unggah Foto</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">JPG, PNG, WEBP</p>
+              </div>
+            `}
+          </div>
+        `;
+      } else if (mode === 'dual') {
+        const labels = activeFeature.id === 'face-swap'
+          ? ['Foto 1: Wajah Sumber', 'Foto 2: Tubuh Target']
+          : ['Foto 1: Subjek Utama', 'Foto 2: Subjek Kedua'];
+
+        container.innerHTML = `
+          <div class="grid grid-cols-2 gap-3">
+            ${[0, 1].map(idx => {
+              const img = uploadedImages[idx];
+              return `
+                <div class="relative group">
+                  <input type="file" id="fileInput_${idx}" accept="image/*" onchange="handleFileUpload(event, ${idx})" class="hidden" />
+                  ${img ? `
+                    <div class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-plum-700 bg-slate-50 dark:bg-plum-850 aspect-square flex items-center justify-center">
+                      <img src="${img.dataUrl}" alt="Input ${idx+1}" class="w-full h-full object-cover" />
+                      <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/75 text-white text-[10px] font-semibold">Foto ${idx+1}</span>
+                      <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-1.5">
+                        <button type="button" onclick="document.getElementById('fileInput_${idx}').click()" class="p-2 rounded-lg bg-violet-600 text-white">
+                          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" onclick="removeUploadedImage(${idx})" class="p-2 rounded-lg bg-rose-600 text-white">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  ` : `
+                    <div onclick="document.getElementById('fileInput_${idx}').click()" class="cursor-pointer rounded-xl border-2 border-dashed border-slate-200 dark:border-plum-700 hover:border-violet-500 bg-slate-50/70 dark:bg-plum-850/60 p-3 aspect-square flex flex-col items-center justify-center text-center transition">
+                      <div class="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-300 flex items-center justify-center mb-1.5">
+                        <i data-lucide="image-plus" class="w-4 h-4"></i>
+                      </div>
+                      <p class="text-[11px] font-semibold text-slate-800 dark:text-slate-200 leading-tight">${labels[idx]}</p>
+                      <p class="text-[10px] text-slate-400 mt-0.5">Klik unggah</p>
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="grid grid-cols-4 gap-2">
+            ${[0, 1, 2, 3].map(idx => {
+              const img = uploadedImages[idx];
+              return `
+                <div class="relative group">
+                  <input type="file" id="fileInput_${idx}" accept="image/*" onchange="handleFileUpload(event, ${idx})" class="hidden" />
+                  ${img ? `
+                    <div class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-plum-700 bg-slate-50 dark:bg-plum-850 aspect-square">
+                      <img src="${img.dataUrl}" alt="Slot ${idx+1}" class="w-full h-full object-cover" />
+                      <button type="button" onclick="removeUploadedImage(${idx})" class="absolute top-1 right-1 p-1 rounded-md bg-rose-600 text-white">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                      </button>
+                    </div>
+                  ` : `
+                    <div onclick="document.getElementById('fileInput_${idx}').click()" class="cursor-pointer rounded-xl border-2 border-dashed border-slate-200 dark:border-plum-700 hover:border-violet-500 bg-slate-50/70 dark:bg-plum-850/60 aspect-square flex flex-col items-center justify-center p-1.5 text-center transition">
+                      <i data-lucide="plus" class="w-4 h-4 text-violet-600 dark:text-violet-400 mb-0.5"></i>
+                      <span class="text-[10px] font-medium text-slate-600 dark:text-slate-300">Foto ${idx+1}</span>
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleFileUpload(event, slotIndex) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const base64 = dataUrl.split(',')[1];
+        uploadedImages[slotIndex] = {
+          dataUrl,
+          base64,
+          mimeType: file.type || 'image/png',
+          name: file.name
+        };
+        renderUploadSlots();
+        showToast(`Foto berhasil dimuat ke slot ${slotIndex + 1}`, 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeUploadedImage(slotIndex) {
+      uploadedImages[slotIndex] = undefined;
+      renderUploadSlots();
+    }
+
+    function renderConceptCards() {
+      const container = document.getElementById('conceptGridContainer');
+      const concepts = activeFeature.concepts || [];
+      document.getElementById('conceptCountBadge').textContent = `${concepts.length + 1} Pilihan`;
+
+      let html = concepts.map((c, idx) => {
+        const isSelected = selectedConceptIndex === idx;
+        return `
+          <button type="button" onclick="selectConcept(${idx})"
+            class="text-left p-2.5 rounded-xl border transition flex items-start gap-2 ${
+              isSelected
+                ? 'border-2 border-violet-600 bg-violet-50 dark:bg-violet-950/60 text-slate-900 dark:text-white font-semibold'
+                : 'border-slate-200 dark:border-plum-700 bg-white dark:bg-plum-850 text-slate-700 dark:text-slate-300 hover:border-violet-400 font-medium'
+            }">
+            <span class="w-4 h-4 rounded shrink-0 flex items-center justify-center mt-0.5 ${
+              isSelected ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-plum-800 text-slate-500 dark:text-slate-400'
+            }">
+              <i data-lucide="${isSelected ? 'check' : 'sparkles'}" class="w-2.5 h-2.5"></i>
+            </span>
+            <span class="text-[11px] leading-snug">${c.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Opsi Ketik Konsep Sendiri (Kustom Bebas)
+      const isCustomSelected = selectedConceptIndex === -1;
+      html += `
+        <button type="button" onclick="activateCustomPromptMode(false)"
+          class="text-left p-2.5 rounded-xl border transition flex items-start gap-2 ${
+            isCustomSelected
+              ? 'border-2 border-violet-600 bg-violet-50 dark:bg-violet-950/60 text-slate-900 dark:text-white font-semibold'
+              : 'border-dashed border-slate-300 dark:border-plum-600 bg-slate-50/70 dark:bg-plum-850/50 text-slate-700 dark:text-slate-300 hover:border-violet-500 font-medium'
+          }">
+          <span class="w-4 h-4 rounded shrink-0 flex items-center justify-center mt-0.5 ${
+            isCustomSelected ? 'bg-violet-600 text-white' : 'bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-300'
+          }">
+            <i data-lucide="pen-tool" class="w-2.5 h-2.5"></i>
+          </span>
+          <span class="text-[11px] leading-snug">Ketik Konsep Sendiri</span>
+        </button>
+      `;
+
+      container.innerHTML = html;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function selectConcept(idx) {
+      selectedConceptIndex = idx;
+      isCustomPromptManual = false;
+      renderConceptCards();
+      syncCustomPromptWithConcept();
+      updatePromptModeBadge();
+    }
+
+    function activateCustomPromptMode(clearText = false) {
+      selectedConceptIndex = -1;
+      isCustomPromptManual = true;
+      renderConceptCards();
+      updatePromptModeBadge();
+      const textarea = document.getElementById('customPromptInput');
+      if (clearText) {
+        textarea.value = '';
+      }
+      textarea.focus();
+      textarea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function onUserTypingCustomPrompt() {
+      if (selectedConceptIndex !== -1) {
+        selectedConceptIndex = -1;
+        isCustomPromptManual = true;
+        renderConceptCards();
+        updatePromptModeBadge();
+      }
+    }
+
+    function updatePromptModeBadge() {
+      const badge = document.getElementById('promptModeBadge');
+      const note = document.getElementById('promptHelperNote');
+      if (!badge || !note) return;
+
+      if (selectedConceptIndex === -1) {
+        badge.textContent = 'Mode Ketik Sendiri';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+        note.innerHTML = 'Mode kustom aktif — tulis apa pun yang Anda inginkan di kotak atas, teks tidak akan tertimpa otomatis.';
+      } else {
+        const label = activeFeature.concepts?.[selectedConceptIndex]?.label || 'Preset';
+        badge.textContent = `Konsep: ${label}`;
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300';
+        note.innerHTML = 'Anda dapat langsung mengubah teks di atas atau klik <strong>Ketik Konsep Sendiri</strong> untuk menulis bebas.';
+      }
+    }
+
+    function syncCustomPromptWithConcept() {
+      const textarea = document.getElementById('customPromptInput');
+      if (!textarea) return;
+      if (selectedConceptIndex === -1 || isCustomPromptManual) return;
+
+      const concept = activeFeature.concepts?.[selectedConceptIndex];
+      let promptText = concept ? concept.prompt : '';
+
+      if (activeFeature.id === 'buat-pas-foto') {
+        const grooming = document.getElementById('pasFotoGrooming')?.value || '';
+        promptText = `Buat Pas Foto resmi berkualitas studio profesional. Latar belakang warna: ${pasFotoBgPrompt}. Pakaian subjek: ${pasFotoOutfitPrompt}. Penampilan kepala & pose: ${grooming}. Pertahankan kemiripan wajah asli 100% akurat, pencahayaan studio lembut merata tanpa bayangan keras.`;
+      }
+
+      textarea.value = promptText;
+    }
+
+    function handlePasFotoOptionChange() {
+      if (selectedConceptIndex === -1) {
+        selectedConceptIndex = 0;
+        isCustomPromptManual = false;
+        renderConceptCards();
+      }
+      syncCustomPromptWithConcept();
+      updatePromptModeBadge();
+    }
+
+    // Pas Foto Helpers
+    function setPasFotoBg(label, hex, btnEl) {
+      pasFotoBgPrompt = label;
+      document.getElementById('pasFotoCustomBgInput').value = '';
+      document.querySelectorAll('.pasfoto-bg-btn').forEach(b => {
+        b.classList.remove('active', 'border-2', 'border-violet-600', 'bg-violet-50', 'dark:bg-violet-950/60', 'font-semibold');
+        b.classList.add('border', 'border-slate-200', 'dark:border-plum-700', 'bg-white', 'dark:bg-plum-800', 'font-medium');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active', 'border-2', 'border-violet-600', 'bg-violet-50', 'dark:bg-violet-950/60', 'font-semibold');
+        btnEl.classList.remove('border', 'border-slate-200', 'dark:border-plum-700', 'bg-white', 'dark:bg-plum-800', 'font-medium');
+      }
+      handlePasFotoOptionChange();
+    }
+
+    function setPasFotoCustomColor(hex) {
+      pasFotoBgPrompt = `Warna Kustom (${hex})`;
+      document.getElementById('pasFotoCustomBgInput').value = `Warna Latar ${hex}`;
+      handlePasFotoOptionChange();
+    }
+
+    function onPasFotoCustomBgText(val) {
+      if (val.trim()) {
+        pasFotoBgPrompt = val.trim();
+        handlePasFotoOptionChange();
+      }
+    }
+
+    function setPasFotoOutfit(label, btnEl) {
+      pasFotoOutfitPrompt = label;
+      document.getElementById('pasFotoCustomOutfitInput').value = '';
+      document.querySelectorAll('.pasfoto-outfit-btn').forEach(b => {
+        b.classList.remove('active', 'border-2', 'border-violet-600', 'bg-violet-50', 'dark:bg-violet-950/60', 'font-semibold');
+        b.classList.add('border', 'border-slate-200', 'dark:border-plum-700', 'bg-white', 'dark:bg-plum-800', 'font-medium');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active', 'border-2', 'border-violet-600', 'bg-violet-50', 'dark:bg-violet-950/60', 'font-semibold');
+        btnEl.classList.remove('border', 'border-slate-200', 'dark:border-plum-700', 'bg-white', 'dark:bg-plum-800', 'font-medium');
+      }
+      handlePasFotoOptionChange();
+    }
+
+    function onPasFotoCustomOutfitText(val) {
+      if (val.trim()) {
+        pasFotoOutfitPrompt = val.trim();
+        handlePasFotoOptionChange();
+      }
+    }
+
+    // Ratio & Batch Selection
+    function selectAspectRatio(ratio, btnEl) {
+      selectedAspectRatio = ratio;
+      document.querySelectorAll('.ratio-btn').forEach(b => {
+        b.classList.remove('active', 'border-2', 'border-violet-600', 'bg-violet-50', 'dark:bg-violet-950/60', 'text-violet-900', 'dark:text-white');
+        b.classList.add('border', 'border-slate-200', 'dark:border-plum-700', 'bg-white', 'dark:bg-plum-850', 'text-slate-600', 'dark:text-slate-300');
+      });
+      btnEl.classList.add('active', 'border-2', 'border-violet-600', 'bg-violet-50', 'dark:bg-violet-950/60', 'text-violet-900', 'dark:text-white');
+      btnEl.classList.remove('border', 'border-slate-200', 'dark:border-plum-700', 'bg-white', 'dark:bg-plum-850', 'text-slate-600', 'dark:text-slate-300');
+    }
+
+    function selectBatchCount(count, btnEl) {
+      selectedBatchCount = count;
+      document.getElementById('batchCountBadge').textContent = `${count} Gambar`;
+      document.getElementById('generateBtnText').textContent = `Generate ${count} Variasi Sekarang`;
+      document.querySelectorAll('.batch-btn').forEach(b => {
+        b.classList.remove('active', 'border-2', 'border-violet-600', 'bg-violet-600', 'text-white', 'font-bold', 'shadow-xs');
+        b.classList.add('border', 'border-slate-200', 'dark:border-plum-700', 'bg-white', 'dark:bg-plum-850', 'text-slate-700', 'dark:text-slate-200', 'font-semibold');
+      });
+      btnEl.classList.add('active', 'border-2', 'border-violet-600', 'bg-violet-600', 'text-white', 'font-bold', 'shadow-xs');
+      btnEl.classList.remove('border', 'border-slate-200', 'dark:border-plum-700', 'bg-white', 'dark:bg-plum-850', 'text-slate-700', 'dark:text-slate-200', 'font-semibold');
+    }
+
+    function resetWorkspace() {
+      uploadedImages = [];
+      renderUploadSlots();
+      selectedConceptIndex = 0;
+      isCustomPromptManual = false;
+      renderConceptCards();
+      syncCustomPromptWithConcept();
+      updatePromptModeBadge();
+      showToast('Workspace berhasil di-reset', 'info');
+    }
+
+    // =========================================================================
+    // 5. GENERASI AI (GEMINI 3.1 FLASH IMAGE) + ANIMASI LOGO MENARI DI KANVAS
+    // =========================================================================
+    async function startBatchGeneration() {
+      if (isGenerating) return;
+
+      const validInputs = uploadedImages.filter(Boolean);
+      const userPrompt = document.getElementById('customPromptInput').value.trim();
+
+      if (activeFeature.mode === 'dual' && validInputs.length < 2) {
+        showToast('Fitur ini membutuhkan 2 foto sumber. Silakan unggah Foto 1 & Foto 2.', 'error');
+        return;
+      }
+
+      if (!userPrompt && validInputs.length === 0) {
+        showToast('Silakan unggah foto atau ketik konsep yang diinginkan terlebih dahulu.', 'error');
+        return;
+      }
+
+      isGenerating = true;
+      const genBtn = document.getElementById('generateBtn');
+      const genBtnText = document.getElementById('generateBtnText');
+      genBtn.disabled = true;
+      genBtnText.textContent = `Memproses ${selectedBatchCount} Variasi...`;
+
+      const dancingStage = document.getElementById('canvasDancingLogoStage');
+      const progressBar = document.getElementById('dancingProgressBar');
+      const stageTitle = document.getElementById('dancingStageTitle');
+      const stageSubtitle = document.getElementById('dancingStageSubtitle');
+
+      dancingStage.classList.remove('hidden');
+      progressBar.style.width = '12%';
+      stageTitle.textContent = `Memproses ${selectedBatchCount} Variasi "${activeFeature.name}"`;
+      stageSubtitle.textContent = 'Sabrina Studio AI sedang menyusun detail gambar terbaik Anda...';
+
+      const emptyState = document.getElementById('emptyGalleryState');
+      if (emptyState) emptyState.classList.add('hidden');
+
+      const resultsGrid = document.getElementById('resultsGrid');
+      const skeletonIds = [];
+
+      for (let i = 0; i < selectedBatchCount; i++) {
+        const skelId = `skel_${Date.now()}_${i}`;
+        skeletonIds.push(skelId);
+        const skelCard = document.createElement('div');
+        skelCard.id = skelId;
+        skelCard.className = 'studio-panel rounded-2xl overflow-hidden p-3';
+        skelCard.innerHTML = `
+          <div class="relative aspect-square rounded-xl animate-shimmer flex flex-col items-center justify-center p-4 text-center">
+            <div class="animate-sabrina-dance w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow mb-2">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-800 dark:text-slate-100">Variasi #${i + 1} dari ${selectedBatchCount}</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Sedang dirender...</span>
+          </div>
+        `;
+        resultsGrid.prepend(skelCard);
+      }
+      if (window.lucide) lucide.createIcons();
+
+      let successCount = 0;
+      const variationHints = [
+        'Komposisi seimbang dengan pencahayaan studio lembut yang alami.',
+        'Variasi ekspresi dan sudut pencahayaan hangat yang dinamis.',
+        'Nuansa warna sinematik kaya kontras dengan detail ultra-tajam.',
+        'Komposisi editorial dengan kedalaman ruang bokeh yang halus.',
+        'Pencahayaan cerah alami dengan harmonisasi warna modern.',
+        'Sentuhan akhir beresolusi tinggi dengan keseimbangan cahaya sempurna.'
+      ];
+
+      for (let i = 0; i < selectedBatchCount; i++) {
+        const pct = Math.round(((i + 0.5) / selectedBatchCount) * 100);
+        progressBar.style.width = `${pct}%`;
+        stageSubtitle.textContent = `Menghasilkan variasi ke-${i + 1} dari ${selectedBatchCount} gambar...`;
+        document.getElementById('galleryStatusText').textContent = `Merender variasi ${i + 1}/${selectedBatchCount}...`;
+
+        const baseInstruction = userPrompt || activeFeature.desc;
+        const fullPrompt = `${baseInstruction} (${variationHints[i % variationHints.length]} Kualitas fotorealistis tinggi, detail tajam).`;
+
+        try {
+          const generatedUrl = await callGeminiImageAPI(fullPrompt, validInputs, selectedAspectRatio);
+          const skelEl = document.getElementById(skeletonIds[i]);
+          if (skelEl) skelEl.remove();
+
+          if (generatedUrl) {
+            successCount++;
+            const conceptLabel = selectedConceptIndex >= 0
+              ? (activeFeature.concepts[selectedConceptIndex]?.label || 'Preset')
+              : 'Konsep Ketik Sendiri';
+
+            const item = {
+              id: `res_${Date.now()}_${i}`,
+              url: generatedUrl,
+              featureName: activeFeature.name,
+              conceptName: conceptLabel,
+              ratio: selectedAspectRatio,
+              sourceUrl: validInputs[0]?.dataUrl || null,
+              timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+            galleryResults.unshift(item);
+            renderGalleryCards();
+          }
+        } catch (err) {
+          const skelEl = document.getElementById(skeletonIds[i]);
+          if (skelEl) skelEl.remove();
+          showToast(`Variasi #${i + 1} gagal dibuat: ${err.message}`, 'error');
+        }
+      }
+
+      progressBar.style.width = '100%';
+      setTimeout(() => {
+        dancingStage.classList.add('hidden');
+      }, 500);
+
+      isGenerating = false;
+      genBtn.disabled = false;
+      genBtnText.textContent = `Generate ${selectedBatchCount} Variasi Sekarang`;
+      document.getElementById('galleryStatusText').textContent = `${galleryResults.length} karya tersimpan di kanvas`;
+
+      if (galleryResults.length === 0 && emptyState) {
+        emptyState.classList.remove('hidden');
+      } else if (successCount > 0) {
+        showToast(`Berhasil membuat ${successCount} variasi gambar!`, 'success');
+      }
+    }
+
+    async function callGeminiImageAPI(promptText, inputImages, aspectRatio) {
+      const apiKey = customUserApiKey || ADMIN_MASTER_API_KEY || "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+
+      const parts = [{ text: promptText }];
+      inputImages.forEach(img => {
+        if (img && img.base64) {
+          parts.push({
+            inlineData: {
+              mimeType: img.mimeType || 'image/png',
+              data: img.base64
+            }
+          });
+        }
+      });
+
+      const payload = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          responseModalities: ['IMAGE'],
+          imageConfig: { aspectRatio: aspectRatio || '1:1' }
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            if (response.status === 400 || response.status === 401 || response.status === 403) {
+              throw new Error('Server sedang sibuk atau kuota admin perlu diperbarui. Silakan hubungi Admin Sabrina Studio AI.');
+            }
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const result = await response.json();
+          const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+          if (!imgPart || !imgPart.inlineData?.data) {
+            throw new Error('Model tidak mengembalikan gambar.');
+          }
+          return `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+        } catch (error) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          throw error;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDER GALERI, LIGHTBOX, BEFORE/AFTER, ZIP & CETAK A4
+    // =========================================================================
+    function renderGalleryCards() {
+      const resultsGrid = document.getElementById('resultsGrid');
+      const downloadAllBtn = document.getElementById('downloadAllBtn');
+      const clearGalleryBtn = document.getElementById('clearGalleryBtn');
+      const printPasFotoBtn = document.getElementById('printPasFotoBtn');
+
+      if (galleryResults.length > 0) {
+        downloadAllBtn.classList.remove('hidden');
+        clearGalleryBtn.classList.remove('hidden');
+        if (activeFeature.id === 'buat-pas-foto') {
+          printPasFotoBtn.classList.remove('hidden');
+        }
+      } else {
+        downloadAllBtn.classList.add('hidden');
+        clearGalleryBtn.classList.add('hidden');
+        printPasFotoBtn.classList.add('hidden');
+      }
+
+      resultsGrid.innerHTML = galleryResults.map((item, idx) => `
+        <div class="studio-panel rounded-2xl overflow-hidden group flex flex-col transition hover:shadow-md">
+          <div class="relative bg-slate-100 dark:bg-plum-950 aspect-square overflow-hidden flex items-center justify-center">
+            <img src="${item.url}" alt="${item.featureName}" onclick="openLightbox(${idx})" class="w-full h-full object-contain cursor-zoom-in transition duration-300 group-hover:scale-[1.02]" />
+            <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-semibold">#${galleryResults.length - idx}</span>
+              <span class="px-2 py-0.5 rounded-md bg-violet-600/90 text-white text-[10px] font-semibold">${item.ratio}</span>
+            </div>
+            <button type="button" onclick="openLightbox(${idx})" title="Perbesar & Bandingkan" class="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/70 hover:bg-violet-600 text-white opacity-0 group-hover:opacity-100 transition">
+              <i data-lucide="maximize-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h5 class="font-display font-bold text-xs text-slate-900 dark:text-white truncate">${item.featureName}</h5>
+                <span class="text-[10px] text-slate-400">${item.timestamp}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${item.conceptName}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="downloadImage('${item.url}', '${item.featureName.replace(/\s+/g, '_')}_${idx+1}.png')" class="py-2 px-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Download</span>
+              </button>
+              <button type="button" onclick="useImageAsInput('${item.url}')" class="py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-plum-850 hover:bg-slate-200/80 dark:hover:bg-plum-800 text-slate-700 dark:text-slate-200 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                <span>Jadikan Input</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openLightbox(index) {
+      const item = galleryResults[index];
+      if (!item) return;
+      currentLightboxIndex = index;
+      isCompareMode = false;
+
+      document.getElementById('lightboxBadge').textContent = `Hasil #${galleryResults.length - index}`;
+      document.getElementById('lightboxTitle').textContent = `${item.featureName} — ${item.conceptName}`;
+      document.getElementById('lightboxSingleImg').src = item.url;
+      document.getElementById('lightboxSingleImg').classList.remove('hidden');
+      document.getElementById('lightboxCompareView').classList.add('hidden');
+      document.getElementById('compareBtnLabel').textContent = 'Bandingkan Before/After';
+
+      const compareBtn = document.getElementById('toggleCompareBtn');
+      if (item.sourceUrl) {
+        compareBtn.classList.remove('hidden');
+        document.getElementById('baAfterImg').src = item.url;
+        document.getElementById('baBeforeImg').src = item.sourceUrl;
+      } else {
+        compareBtn.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleBeforeAfterMode() {
+      const item = galleryResults[currentLightboxIndex];
+      if (!item || !item.sourceUrl) return;
+      isCompareMode = !isCompareMode;
+
+      const singleImg = document.getElementById('lightboxSingleImg');
+      const compareView = document.getElementById('lightboxCompareView');
+      const label = document.getElementById('compareBtnLabel');
+
+      if (isCompareMode) {
+        singleImg.classList.add('hidden');
+        compareView.classList.remove('hidden');
+        label.textContent = 'Tampilan Tunggal';
+        updateBeforeAfterSlider(50);
+      } else {
+        singleImg.classList.remove('hidden');
+        compareView.classList.add('hidden');
+        label.textContent = 'Bandingkan Before/After';
+      }
+    }
+
+    function updateBeforeAfterSlider(val) {
+      document.getElementById('baBeforeClip').style.width = `${val}%`;
+      document.getElementById('baDividerLine').style.left = `${val}%`;
+    }
+
+    function downloadCurrentLightbox() {
+      const item = galleryResults[currentLightboxIndex];
+      if (!item) return;
+      downloadImage(item.url, `${item.featureName.replace(/\s+/g, '_')}_HD.png`);
+    }
+
+    function useLightboxAsInput() {
+      const item = galleryResults[currentLightboxIndex];
+      if (!item) return;
+      closeLightbox();
+      useImageAsInput(item.url);
+    }
+
+    function useImageAsInput(dataUrl) {
+      const base64 = dataUrl.split(',')[1];
+      uploadedImages[0] = {
+        dataUrl,
+        base64,
+        mimeType: 'image/png',
+        name: 'sabrina_studio_input.png'
+      };
+      renderUploadSlots();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Hasil dipilih sebagai Foto Input utama!', 'success');
+    }
+
+    function downloadImage(dataUrl, filename) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function downloadAllAsZip() {
+      if (galleryResults.length === 0) return;
+      if (typeof JSZip === 'undefined') {
+        showToast('Library ZIP sedang dimuat, coba sesaat lagi.', 'error');
+        return;
+      }
+      showToast('Menyiapkan file ZIP...', 'info');
+      const zip = new JSZip();
+      galleryResults.forEach((item, i) => {
+        const base64Data = item.url.split(',')[1];
+        zip.file(`SabrinaStudio_${i + 1}_${item.featureName.replace(/\s+/g, '_')}.png`, base64Data, { base64: true });
+      });
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      downloadImage(url, `Sabrina_Studio_AI_${Date.now()}.zip`);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast('Download ZIP berhasil dimulai!', 'success');
+    }
+
+    function clearGallery() {
+      galleryResults = [];
+      document.getElementById('resultsGrid').innerHTML = `
+        <div id="emptyGalleryState" class="col-span-full studio-panel rounded-2xl border-dashed border-2 border-slate-200 dark:border-plum-700 p-10 sm:p-14 text-center flex flex-col items-center justify-center">
+          <div class="w-14 h-14 rounded-2xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-300 flex items-center justify-center mb-4">
+            <i data-lucide="sparkles" class="w-7 h-7"></i>
+          </div>
+          <h4 class="font-display font-bold text-base text-slate-900 dark:text-white">Kanvas Studio Masih Kosong</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mt-1.5 leading-relaxed">
+            Pilih salah satu dari 38 menu fitur di sebelah kiri, pilih konsep atau ketik keinginan Anda sendiri pada kolom instruksi, lalu tekan tombol <strong>Generate</strong>.
+          </p>
+        </div>
+      `;
+      document.getElementById('downloadAllBtn').classList.add('hidden');
+      document.getElementById('clearGalleryBtn').classList.add('hidden');
+      document.getElementById('printPasFotoBtn').classList.add('hidden');
+      document.getElementById('galleryStatusText').textContent = 'Kanvas dibersihkan';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function printPasFotoSheet() {
+      const latest = galleryResults[0];
+      if (!latest) {
+        showToast('Belum ada hasil pas foto untuk dicetak.', 'error');
+        return;
+      }
+      const preset = document.getElementById('pasFotoSizePreset')?.value || 'all';
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('Pop-up diblokir browser. Izinkan pop-up untuk mencetak lembar A4.', 'error');
+        return;
+      }
+
+      let blocksHtml = '';
+      if (preset === 'all' || preset === '4x6') {
+        blocksHtml += `<div class="section"><h4>Ukuran 4 x 6 cm (4 Lembar)</h4><div class="row">${Array(4).fill(`<img src="${latest.url}" style="width:40mm;height:60mm;" />`).join('')}</div></div>`;
+      }
+      if (preset === 'all' || preset === '3x4') {
+        blocksHtml += `<div class="section"><h4>Ukuran 3 x 4 cm (6 Lembar)</h4><div class="row">${Array(6).fill(`<img src="${latest.url}" style="width:30mm;height:40mm;" />`).join('')}</div></div>`;
+      }
+      if (preset === 'all' || preset === '2x3') {
+        blocksHtml += `<div class="section"><h4>Ukuran 2 x 3 cm (8 Lembar)</h4><div class="row">${Array(8).fill(`<img src="${latest.url}" style="width:20mm;height:30mm;" />`).join('')}</div></div>`;
+      }
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Cetak Lembar Pas Foto A4 — Sabrina Studio AI</title>
+          <style>
+            @page { size: A4 portrait; margin: 12mm; }
+            body { font-family: sans-serif; color: #1e293b; margin: 0; padding: 10px; }
+            h2 { margin: 0 0 4px 0; font-size: 15px; color: #5b21b6; }
+            p { margin: 0 0 14px 0; font-size: 11px; color: #64748b; }
+            .section { margin-bottom: 16px; }
+            h4 { margin: 0 0 8px 0; font-size: 12px; color: #334155; }
+            .row { display: flex; flex-wrap: wrap; gap: 6mm; }
+            img { object-fit: cover; border: 1px dashed #94a3b8; padding: 1px; }
+          </style>
+        </head>
+        <body>
+          <h2>Sabrina Studio AI — Lembar Cetak Pas Foto Resmi (A4)</h2>
+          <p>Gunting mengikuti garis batas putus-putus.</p>
+          ${blocksHtml}
+          <script>window.onload = function(){ window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    // =========================================================================
+    // 7. TOAST NOTIFICATION
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900/95 border-emerald-500/50 text-white',
+        error: 'bg-rose-950/95 border-rose-500/60 text-white',
+        info: 'bg-slate-900/95 border-violet-500/50 text-white'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-circle',
+        info: 'sparkles'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border backdrop-blur-md shadow-lg text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'sparkles'}" class="w-4 h-4 shrink-0 text-violet-400"></i>
+        <span class="flex-1 leading-snug">${message}</span>
+      `;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+  </script>
+</body>
+</html>
