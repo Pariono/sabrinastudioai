@@ -1077,8 +1077,9 @@
     // =========================================================================
     // 2. STATE APLIKASI & KONFIGURASI MASTER ADMIN (TERIMA BERES UNTUK PELANGGAN)
     // =========================================================================
-    // ADMIN: Jika file ini di-hosting di server luar, tempelkan 1 API Key utama Anda di bawah ini
-    // agar seluruh pelanggan yang membeli langsung bisa memakai tanpa setting apa pun.
+    // ADMIN: Jika file ini di-hosting di GitHub Pages / hosting luar, tempelkan 1 API Key
+    // Google AI Studio Anda di dalam tanda kutip di bawah ini (contoh: "AIzaSy...")
+    // agar seluruh pelanggan langsung bisa generate tanpa setting apa pun.
     const ADMIN_MASTER_API_KEY = "";
 
     let activeFeature = STUDIO_CATEGORIES[0].features[0];
@@ -1793,8 +1794,15 @@
     }
 
     async function callGeminiImageAPI(promptText, inputImages, aspectRatio) {
-      const apiKey = customUserApiKey || ADMIN_MASTER_API_KEY || "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+      const apiKey = (customUserApiKey || ADMIN_MASTER_API_KEY || "").trim();
+      const isExternalHosting = !window.location.hostname.includes('googleusercontent.com') &&
+                                !window.location.hostname.includes('web.app') &&
+                                window.location.protocol !== 'blob:' &&
+                                window.location.protocol !== 'about:';
+
+      if (!apiKey && isExternalHosting) {
+        throw new Error('ADMIN_MASTER_API_KEY belum diisi oleh pemilik web (GitHub Pages). Klik "Panel Admin" di pojok kanan bawah untuk memasukkan API Key sementara atau isi ADMIN_MASTER_API_KEY di index.html.');
+      }
 
       const parts = [{ text: promptText }];
       inputImages.forEach(img => {
@@ -1808,48 +1816,78 @@
         }
       });
 
-      const payload = {
-        contents: [{ role: 'user', parts }],
-        generationConfig: {
-          responseModalities: ['IMAGE'],
-          imageConfig: { aspectRatio: aspectRatio || '1:1' }
-        }
-      };
+      // Coba model utama terlebih dahulu, lalu fallback otomatis jika diperlukan
+      const modelsToTry = [
+        'gemini-2.5-flash-image',
+        'gemini-3.1-flash-image'
+      ];
 
-      const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
+      let lastErrorMsg = 'Gagal memproses gambar.';
 
-          if (!response.ok) {
-            if (response.status === 400 || response.status === 401 || response.status === 403) {
-              throw new Error('Server sedang sibuk atau kuota admin perlu diperbarui. Silakan hubungi Admin Sabrina Studio AI.');
+      for (const modelName of modelsToTry) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            responseModalities: ['TEXT', 'IMAGE'],
+            imageConfig: { aspectRatio: aspectRatio || '1:1' }
+          }
+        };
+
+        const delays = [1000, 2000];
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            const result = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+              const apiErrDetail = result?.error?.message || `HTTP ${response.status}`;
+              lastErrorMsg = apiErrDetail;
+
+              // Jika model tidak ditemukan (404), langsung coba model berikutnya
+              if (response.status === 404) {
+                break;
+              }
+              // Jika API key tidak valid / belum diisi di hosting luar
+              if (response.status === 400 || response.status === 401 || response.status === 403) {
+                if (!apiKey) {
+                  throw new Error('Kunci API belum terpasang. Klik "Panel Admin" di footer bawah untuk memasukkan API Key Google AI Studio.');
+                }
+                throw new Error(`API Key ditolak Google: ${apiErrDetail}`);
+              }
+              if (attempt < delays.length) {
+                await new Promise(r => setTimeout(r, delays[attempt]));
+                continue;
+              }
+              throw new Error(apiErrDetail);
+            }
+
+            const candidateParts = result?.candidates?.[0]?.content?.parts || [];
+            const imgPart = candidateParts.find(p => p.inlineData && p.inlineData.data);
+            if (!imgPart) {
+              const textFallback = candidateParts.find(p => p.text)?.text;
+              throw new Error(textFallback || 'Model tidak mengembalikan gambar. Coba ubah deskripsi perintah.');
+            }
+            return `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+          } catch (error) {
+            lastErrorMsg = error.message;
+            if (error.message.includes('API Key') || error.message.includes('Panel Admin')) {
+              throw error;
             }
             if (attempt < delays.length) {
               await new Promise(r => setTimeout(r, delays[attempt]));
               continue;
             }
-            throw new Error(`HTTP ${response.status}`);
           }
-
-          const result = await response.json();
-          const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-          if (!imgPart || !imgPart.inlineData?.data) {
-            throw new Error('Model tidak mengembalikan gambar.');
-          }
-          return `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
-        } catch (error) {
-          if (attempt < delays.length) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
-            continue;
-          }
-          throw error;
         }
       }
+
+      throw new Error(lastErrorMsg);
     }
 
     // =========================================================================
