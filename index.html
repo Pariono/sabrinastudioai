@@ -150,7 +150,10 @@
       <div class="p-3.5 border-b border-slate-200/80 dark:border-plum-800 shrink-0">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input type="text" id="featureSearch" oninput="filterFeatures(this.value)" placeholder="Cari menu fitur..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-plum-850 border border-transparent focus:border-violet-500 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none transition" />
+          <input type="search" id="featureSearch" name="sabrina_menu_filter_box" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly');" oninput="filterFeatures(this.value)" placeholder="Cari menu fitur..." class="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-slate-100 dark:bg-plum-850 border border-transparent focus:border-violet-500 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none transition" />
+          <button type="button" id="clearSearchBtn" onclick="clearFeatureSearch()" title="Hapus pencarian" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-violet-500">
+            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
       </div>
 
@@ -1099,18 +1102,46 @@
     // 3. INISIALISASI & SIDEBAR
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      renderSidebar();
+      const searchInput = document.getElementById('featureSearch');
+      if (searchInput) {
+        searchInput.value = '';
+      }
+      renderSidebar('');
       selectFeature(STUDIO_CATEGORIES[0].id, STUDIO_CATEGORIES[0].features[0].id);
       updateApiConnectionBadge();
       if (window.lucide) lucide.createIcons();
+
+      // Cegah browser autofill terlambat (terutama di GitHub Pages) menyembunyikan daftar menu
+      setTimeout(() => {
+        const si = document.getElementById('featureSearch');
+        if (si && si.hasAttribute('readonly') && si.value !== '') {
+          si.value = '';
+          renderSidebar('');
+        }
+      }, 400);
     });
+
+    function clearFeatureSearch() {
+      const searchInput = document.getElementById('featureSearch');
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      renderSidebar('');
+    }
 
     function renderSidebar(searchQuery = '') {
       const nav = document.getElementById('sidebarNav');
       if (!nav) return;
       const q = searchQuery.trim().toLowerCase();
 
-      nav.innerHTML = STUDIO_CATEGORIES.map(cat => {
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        if (q.length > 0) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+
+      const renderedCategories = STUDIO_CATEGORIES.map(cat => {
         const filtered = cat.features.filter(f =>
           f.name.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q)
         );
@@ -1144,6 +1175,19 @@
           </div>
         `;
       }).join('');
+
+      if (!renderedCategories.trim()) {
+        nav.innerHTML = `
+          <div class="p-4 text-center space-y-2.5">
+            <p class="text-xs text-slate-400">Menu "<strong>${searchQuery}</strong>" tidak ditemukan.</p>
+            <button type="button" onclick="clearFeatureSearch()" class="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 transition">
+              Tampilkan Semua 38 Menu
+            </button>
+          </div>
+        `;
+      } else {
+        nav.innerHTML = renderedCategories;
+      }
 
       if (window.lucide) lucide.createIcons();
     }
@@ -1289,7 +1333,8 @@
       renderConceptCards();
       syncCustomPromptWithConcept();
       updatePromptModeBadge();
-      renderSidebar(document.getElementById('featureSearch').value);
+      const searchEl = document.getElementById('featureSearch');
+      renderSidebar(searchEl && !searchEl.hasAttribute('readonly') ? searchEl.value : '');
       toggleSidebar(false);
       if (window.lucide) lucide.createIcons();
     }
